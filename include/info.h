@@ -62,7 +62,7 @@ inline void SetMXY();
 void InitialSetting();
 static void glfw_error_callback(int error, const char* description);
 void framebuffer_size_callback(GLFWwindow* window, int width, int height);
-GLFWwindow *InitGLFW(int width, int height);
+GLFWwindow *InitGLFW();
 
 
 extern EnvSetting eset;
@@ -71,6 +71,7 @@ extern BirdSetting bset;
 extern bool RUNNING[3];
 
 extern std::vector<bird*> birds;
+extern FlockStateBuffer flockStateBuffer;
 
 extern Renderer renderer;
 

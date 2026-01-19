@@ -11,7 +11,7 @@
 		"render_fps": 240,
 		"render_fps_update_speed":0.2,
 		"ai_fps": 5,
-		"bird_num": 5000
+		"bird_num": 50
 	},
 	"BirdSetting":
 	{

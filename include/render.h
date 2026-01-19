@@ -35,6 +35,7 @@ public:
     void initShader(const char* vertexPath, const char* fragmentPath);
     void initBuffers();
     void updateInstances();
+    double getLERP();
     void bindDoubleBufferVBO(GLuint vao, GLuint shapeVBO, GLuint shapeEBO, GLuint instanceVBO);
     void render(GLFWwindow *window);
 };

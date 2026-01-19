@@ -13,6 +13,7 @@ EnvSetting eset;
 BirdSetting bset;
 bool RUNNING[3];
 std::vector<bird*> birds;
+FlockStateBuffer flockStateBuffer;
 Renderer renderer;
 KeyManager keyManager;
 Mouse mouse;
@@ -43,7 +44,7 @@ void ReadSetting(){
             eset.MY = temp.at("window_h");
             eset.BOUNDARY = temp.at("boundary_range");
             eset.BOUNDARY_FORCE = temp.at("boundary_force");
-            eset.DT = temp.at("dt");
+            //eset.DT = temp.at("dt");
             eset.LOGIC_FPS = temp.at("logic_fps");
             eset.RENDER_FPS = temp.at("render_fps");
             eset.AI_FPS = temp.at("ai_fps");
@@ -82,6 +83,7 @@ void ReadSetting(){
     bset.s_r_sq = pow(bset.s_r, 2);
     bset.a_r_sq = pow(bset.a_r, 2);
     bset.c_r_sq = pow(bset.c_r, 2);
+    eset.DT = 1.0 / eset.LOGIC_FPS;
     windowWidth = eset.MX;
     windowHeight = eset.MY;
     std::cout << "config file is loaded SUCCESSFULLY!" << std::endl;
@@ -203,6 +205,9 @@ void InitialSetting(){
         b = new bird(3, v, p);
         birds.push_back(b);
     }
+
+    flockStateBuffer.init(eset.BIRD_NUM);
+
     renderer.initShader("./../shader/boids.vs", "./../shader/boids.fs");
     renderer.initBuffers();
     renderer.shader.setMat4("projection", projection);

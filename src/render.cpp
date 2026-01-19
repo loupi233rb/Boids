@@ -57,28 +57,39 @@ inline double lerpAngle(double a, double b, double t){
     return a + d * t;
 }
 
+double Renderer::getLERP(){
+    if(!flockStateBuffer.ready()) return 0.0;
+    auto now = std::chrono::high_resolution_clock::now();
+    double elapsed = std::chrono::duration<double>(now - flockStateBuffer.capTime).count();
+    double t = elapsed / eset.DT;
+    return t;
+}
+
 void Renderer::updateInstances(){
-    double t = Lfrc.getLERP();
+    double t = getLERP();
     t = std::clamp(t, 0.0, 1.0);
     instances.clear();
-    for(const auto& b : birds){
+    for(int i=0;i<birds.size();i++){
+        auto& prev = flockStateBuffer.prev[i];
+        auto& cur = flockStateBuffer.cur[i];
         birdInstance instance;
         glm::mat4 model = glm::mat4(1.0f);
-        float theta = std::atan2(b->getV().y, b->getV().x);
-        float prevTheta = std::atan2(b->prevVelocity.y, b->prevVelocity.x);
+        float theta = std::atan2(cur.velocity.y, cur.velocity.x);
+        float prevTheta = std::atan2(prev.velocity.y, prev.velocity.x);
         theta = lerpAngle(prevTheta, theta, (float)t);
-        vector2 interpPos = b->prevPosition * (1.0 - t) + b->getPos() * t;
+        vector2 interpPos = prev.position * (1.0 - t) + cur.position * t;
         model = glm::translate(model, glm::vec3(interpPos.x, interpPos.y, 0.0f));
         model = glm::rotate(model, theta, glm::vec3(0.0f, 0.0f, 1.0f));
         float scale = 10.0f;
         model = glm::scale(model, glm::vec3(scale, scale, 1.0f));
         instance.model = model;
-        instance.color = glm::vec4(b->color, 1.0f);
+        instance.color = glm::vec4(cur.color, 1.0f);
         instances.push_back(instance);
     }
 }
 
 void Renderer::render(GLFWwindow *window){
+    if(instances.size() == 0) return;
     int frameW, frameH;
     glfwGetFramebufferSize(window, &frameW, &frameH);
     if(frameW <=0 || frameH <=0) return;
@@ -128,10 +139,16 @@ Renderer::~Renderer(){
 namespace BoidDebugWindow{
     void render(){
         ImGui::Begin("Boid Debug Window");
+
         ImGui::Text("PosNow: %.1f, %.1f", camera.lastX, camera.lastY);
         ImGui::Text("Zoom: %.2f", camera.zoom);
         ImGui::Text("Window Size : %d x %d", windowWidth, windowHeight);
         ImGui::Text("Render Fps: %.2f", Rfrc.getFps());
+        ImGui::Text("Logic Fps: %.2f", Lfrc.getStepRate());
+        ImGui::Text("AI Fps: %.2f", Afrc.getStepRate());
+
+        ImGui::Text("State Refresh Rate: %.2f", Lfrc.getTotalRate());
+
         ImGui::End();
     }
 }

@@ -79,9 +79,7 @@ vector2 vector2::rotate(float theta){
 bird::bird(float s, vector2 initV, vector2 initP){
     scale = s;
     position = initP;
-    prevPosition = initP;
     velocity = initV;
-    prevVelocity = initV;
     acceleration = vector2(0.,0.);
     isCaptain = 0;
     gen = std::mt19937(std::random_device{}());
@@ -132,18 +130,14 @@ inline void limitPos(vector2& vec){
 }
 
 void bird::tick_v2_0(){
-    if(acceleration.lenth() > bset.f_max){
-        acceleration = acceleration.normalize() * bset.f_max;
-    }
-    if(acceleration.lenth() < bset.f_min){
-        acceleration = vector2(0.,0.);
-    }
-    prevVelocity = velocity;
+    double acc = acceleration.lenth();
+    if(acc > bset.f_max) acceleration = acceleration.normalize() * bset.f_max;
+    if(acc < bset.f_min) acceleration.zero();
+
     velocity += acceleration * eset.DT;
-    if(velocity.lenth() > bset.v_max){
-        velocity = velocity.normalize() * bset.v_max;
-    }
-    prevPosition = position;
+    double vel = velocity.lenth();
+    if(vel > bset.v_max) velocity = velocity.normalize() * bset.v_max;
+     
     position += velocity * eset.DT;
     limitPos(position);
     // 更新颜色
@@ -345,3 +339,23 @@ std::vector<bird*> CellGrid::getNeibors(bird* self, const std::string &type){
     return neighbors;
 }
 
+void FlockStateBuffer::init(int size)
+{
+    prev.resize(size);
+    cur.resize(size);
+}
+
+void FlockStateBuffer::capture(const std::vector<bird*> &birds)
+{
+    this->isReady = false;
+    for(size_t i=0; i<birds.size(); i++){
+        prev[i].position = cur[i].position;
+        prev[i].velocity = cur[i].velocity;
+        prev[i].color = cur[i].color;
+        cur[i].position = birds[i]->getPos();
+        cur[i].velocity = birds[i]->getV();
+        cur[i].color = birds[i]->color;
+    }
+    this->capTime = std::chrono::high_resolution_clock::now();
+    this->isReady = true;
+}

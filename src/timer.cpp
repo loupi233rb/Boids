@@ -63,6 +63,10 @@ void FrameRateController::outputFps(){
 void FrameRateController::init()
 {
     this->last_frame_time = clock::now();
+	this->start_count_time = clock::now();
+	this->frame_count = 0;
+	this->total_frame = 0;
+	this->average_fps = 0.;
 }
 
 double FrameRateController::getLERP(){
@@ -70,16 +74,24 @@ double FrameRateController::getLERP(){
 }
 
 
-GTimer::GTimer(double rate, int maxstep){
+GTimer::GTimer(double rate, int maxstep, double fpsRfGap){
 	this->deltaTime = duration(1.0 / rate);
 	this->maxStep = maxstep;
 	this->curStep = 0;
 	this->accumulator = duration::zero();
+	this->fpsRefreshGap = duration(fpsRfGap);
+	this->totalCount = 0;
+	this->stepCount = 0;
+	this->totalRate = 0.;
+	this->stepRate = 0.;
 }
 
 void GTimer::init(){
 	this->startTime = clock::now();
+	this->startCountTime = clock::now();
 	this->accumulator = duration::zero();
+	this->totalCount = 0;
+	this->stepCount = 0;
 	this->curStep = 0;
 }
 
@@ -97,11 +109,24 @@ void GTimer::step(){
 		for(auto &task:tasks){
 			task();
 		}
+		stepCount++;
 		if(this->curStep > this->maxStep){
 			this->accumulator = duration::zero();
 			break;
 		}
 	}
+
+	this->totalCount++;
+	duration endCountTime = clock::now() - this->startCountTime;
+	if(endCountTime > this->fpsRefreshGap
+	   && endCountTime.count() > 0){
+		this->totalRate = this->totalCount / endCountTime.count();
+		this->stepRate = this->stepCount / endCountTime.count();
+		this->stepCount = 0;
+		this->totalCount = 0;
+		this->startCountTime = clock::now();
+	}
+
 	this->curStep = 0;
 	return;
 }

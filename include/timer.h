@@ -52,15 +52,23 @@ private:
 	using clock = std::chrono::high_resolution_clock;
 	using duration = std::chrono::duration<double, std::ratio<1>>;
 	clock::time_point startTime;
+	clock::time_point startCountTime;
 	duration accumulator;
 	duration deltaTime;
+	duration fpsRefreshGap;
+	double totalRate;
+	double stepRate;
+	int totalCount;
+	int stepCount;
 	int curStep;
 	int maxStep;
 	std::vector<std::function<void()>> tasks;
 public:
-	GTimer(double rate = 20, int maxstep = 5);
+	GTimer(double rate = 20, int maxstep = 5, double fpsRfGap = 0.5);
 	void init();
 	void addTask(const std::function<void()>& task);
 	void step();
 	double getLERP();
+	double getTotalRate() { return totalRate; }
+	double getStepRate() { return stepRate; }
 };

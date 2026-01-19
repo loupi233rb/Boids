@@ -7,6 +7,7 @@
 #include <vector>
 #include <cmath>
 #include <random>
+#include <chrono>
 
 
 class bird;
@@ -48,8 +49,6 @@ private:
     std::mt19937 gen;
 public:
     glm::vec3 color;
-    vector2 prevPosition;
-    vector2 prevVelocity;
     bird(float s, vector2 initV, vector2 initP);
     ~bird();
     vector2 getPos() const;
@@ -88,4 +87,23 @@ public:
     void Initialize();
     void refresh();
     std::vector<bird*> getNeibors(bird* self, const std::string &type);
+};
+
+struct birdState{
+    vector2 position;
+    vector2 velocity;
+    glm::vec3 color;
+};
+
+class FlockStateBuffer{
+private:
+    bool isReady;
+public:
+    FlockStateBuffer():isReady(false){};
+    std::vector<birdState> prev;
+    std::vector<birdState> cur;
+    std::chrono::time_point<std::chrono::high_resolution_clock> capTime;
+    void init(int size);
+    void capture(const std::vector<bird*> &birds);
+    bool ready() const {return isReady;}; 
 };

@@ -21,6 +21,7 @@ void tick()
     Lfrc.init();
     Lfrc.addTask([](){
         for(bird*i:birds) {i->tick_v2_0();}
+        flockStateBuffer.capture(birds);
     });
     std::cout<<"Tick thread started."<<std::endl;
     while(RUNNING[0]){
