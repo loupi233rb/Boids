@@ -68,11 +68,11 @@ double Renderer::getLERP(){
 void Renderer::updateInstances(){
     double t = getLERP();
     t = std::clamp(t, 0.0, 1.0);
-    instances.clear();
+    if(instances.size() != birds.size()) instances.resize(birds.size());
+    if(flockStateBuffer.ready() == false) return;
     for(int i=0;i<birds.size();i++){
         auto& prev = flockStateBuffer.prev[i];
         auto& cur = flockStateBuffer.cur[i];
-        birdInstance instance;
         glm::mat4 model = glm::mat4(1.0f);
         float theta = std::atan2(cur.velocity.y, cur.velocity.x);
         float prevTheta = std::atan2(prev.velocity.y, prev.velocity.x);
@@ -82,9 +82,8 @@ void Renderer::updateInstances(){
         model = glm::rotate(model, theta, glm::vec3(0.0f, 0.0f, 1.0f));
         float scale = 10.0f;
         model = glm::scale(model, glm::vec3(scale, scale, 1.0f));
-        instance.model = model;
-        instance.color = glm::vec4(cur.color, 1.0f);
-        instances.push_back(instance);
+        instances[i].model = model;
+        instances[i].color = glm::vec4(cur.color, 1.0f);
     }
 }
 

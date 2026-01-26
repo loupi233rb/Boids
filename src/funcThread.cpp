@@ -7,7 +7,7 @@
 void render_tick()
 {
     Rfrc.init();
-    std::cout<<"Render thread started."<<std::endl;
+    std::cout<<"Render thread started.\n";
     glfwMakeContextCurrent(window);
     while(RUNNING[1]){
         renderer.updateInstances();
@@ -23,7 +23,7 @@ void tick()
         for(bird*i:birds) {i->tick_v2_0();}
         flockStateBuffer.capture(birds);
     });
-    std::cout<<"Tick thread started."<<std::endl;
+    std::cout<<"Tick thread started.\n";
     while(RUNNING[0]){
         Lfrc.step();
     }
@@ -37,7 +37,7 @@ void ai_tick()
     Afrc.addTask([](){
         for(bird* i:birds){i->update(cellgrid);}
     });
-    std::cout<<"AI thread started."<<std::endl;
+    std::cout<<"AI thread started.\n";
     while(RUNNING[2]){
         Afrc.step();
     }

@@ -1,0 +1,13 @@
+# YAML
+# https://clangd.llvm.org/config
+
+CompileFlags:
+  Add: []
+  Remove: []
+  Compiler: C:/msys64/mingw64/bin/g++.exe
+Diagnostics:
+  ClangTidy:
+    Add: [clang-analyzer-*, bugprone-*]
+    Remove: 
+      - bugprone-easily-swappable-parameters
+      - bugprone-narrowing-conversions

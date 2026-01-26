@@ -8,7 +8,6 @@
 #include "mouse.h"
 #include <vector>
 #include <cmath>
-#include <shared_mutex>
 
 #include <glad/gl.h>
 #include <GLFW/glfw3.h>

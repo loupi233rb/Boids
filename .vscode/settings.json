@@ -67,5 +67,25 @@
         "future": "cpp",
         "mutex": "cpp"
     },
-    "C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools"
+    "C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools",
+    "C_Cpp.intelliSenseEngine": "disabled",
+    "clangd.onConfigChanged": "restart",
+  "clangd.arguments": [
+        "--background-index",
+        "--background-index-priority=low",
+        "--completion-style=detailed",
+        "--fallback-style=Google",
+        "--function-arg-placeholders=false",
+        "--header-insertion=never",
+        "--header-insertion-decorators",
+        "--import-insertions",
+        "--rename-file-limit=0",
+        "--enable-config",
+        "-j=24",
+        "--pch-storage=memory",
+        "--pretty",
+        "--compile-commands-dir=${workspaceFolder}/build",
+        "--query-driver=C:/msys64/mingw64/bin/g++.exe"
+    ],
+  "cmake.exportCompileCommandsFile": true,
 }

@@ -3,7 +3,6 @@
 
 #include "bird.h"
 #include "shader.h"
-#include "shape.h"
 
 #include <imgui.h>
 #include <imgui_impl_glfw.h>
