@@ -57,17 +57,17 @@ inline double lerpAngle(double a, double b, double t){
     return a + d * t;
 }
 
-double Renderer::getLERP(){
+float Renderer::getLERP(){
     if(!flockStateBuffer.ready()) return 0.0;
     auto now = std::chrono::high_resolution_clock::now();
-    double elapsed = std::chrono::duration<double>(now - flockStateBuffer.capTime).count();
-    double t = elapsed / eset.DT;
+    float elapsed = std::chrono::duration<float>(now - flockStateBuffer.capTime).count();
+    float t = elapsed / eset.DT;
     return t;
 }
 
 void Renderer::updateInstances(){
-    double t = getLERP();
-    t = std::clamp(t, 0.0, 1.0);
+    float t = getLERP();
+    t = std::clamp(t, 0.0f, 1.0f);
     if(instances.size() != birds.size()) instances.resize(birds.size());
     if(flockStateBuffer.ready() == false) return;
     for(int i=0;i<birds.size();i++){

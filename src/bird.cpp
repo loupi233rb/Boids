@@ -4,77 +4,6 @@
 #include <random>
 
 
-vector2 vector2::operator+(const vector2& other) const{
-    return vector2(x+other.x,y+other.y);
-};
-
-vector2 vector2::operator-(const vector2& other) const{
-    return vector2(x-other.x,y-other.y); 
-};
-
-vector2 vector2::operator*(float scalar) const{
-    return vector2(x*scalar, y*scalar);
-};
-
-vector2 vector2::operator/(float num) const{
-    return vector2(x/num,y/num);
-}
-
-vector2& vector2::operator+=(const vector2& other){
-    *this = *this + other;
-    return *this;
-};
-vector2& vector2::operator-=(const vector2& other){
-    *this = *this - other;
-    return *this;
-};
-vector2& vector2::operator*=(float s){
-    *this = *this * s;
-    return *this;
-};
-vector2& vector2::operator/=(float s){
-    *this = *this / s;
-    return *this;
-};
-void vector2::zero(){
-    x = 0.;
-    y = 0.;
-}
-
-// 最大速度改变量限制
-vector2 vector2::limit(float maxForce) {
-    if(lenth()<=maxForce) return *this;
-    else return this->normalize()*maxForce;
-}
-
-double vector2::lenth() const{
-    return sqrt(x*x+y*y);
-};
-
-vector2 vector2::normalize() const{
-    float len = lenth();
-    if(len>0) return vector2(x/len,y/len);
-    return vector2(0,0);
-};
-
-double vector2::distanceToSq(const vector2 other) const {
-    return pow(x-other.x,2)+pow(y-other.y,2);
-};
-
-void vector2::print(){
-    printf("(%f, %f)",x,y);
-}
-
-vector2 vector2::rotate(float theta){
-    vector2 rv;
-    float rx = x*cos(theta)-y*sin(theta);
-    float ry = x*sin(theta)+y*cos(theta);
-    rv.x = rx;
-    rv.y = ry;
-    return rv;
-}
-
-
 
 bird::bird(float s, vector2 initV, vector2 initP){
     scale = s;
@@ -105,12 +34,12 @@ void bird::update(CellGrid &cellgrid){
     vector2 chase = Rule::ChaseMouse(this);
     vector2 avoidance = Rule::AvoidBoundary(this);
 
-    if(avoidance.lenth()!=0){
+    if(avoidance.length()!=0){
         s.zero();
         a.zero();
         c.zero();
     }
-    if(chase.lenth()!=0){
+    if(chase.length()!=0){
         a.zero();
         c.zero();
     }
@@ -118,7 +47,7 @@ void bird::update(CellGrid &cellgrid){
     std::normal_distribution<> ldist(0,0.5);
     std::normal_distribution<> rdist(0,M_PI/24);
     double noise = ldist(gen) * bset.noise_w;
-    double force = (s + a + c + chase + avoidance).lenth();
+    double force = (s + a + c + chase + avoidance).length();
     acceleration = (s + a + c + chase + avoidance).normalize().rotate(rdist(gen)) * force;
 };
 
@@ -130,12 +59,12 @@ inline void limitPos(vector2& vec){
 }
 
 void bird::tick_v2_0(){
-    double acc = acceleration.lenth();
+    double acc = acceleration.length();
     if(acc > bset.f_max) acceleration = acceleration.normalize() * bset.f_max;
     if(acc < bset.f_min) acceleration.zero();
 
     velocity += acceleration * eset.DT;
-    double vel = velocity.lenth();
+    double vel = velocity.length();
     if(vel > bset.v_max) velocity = velocity.normalize() * bset.v_max;
      
     position += velocity * eset.DT;
@@ -147,7 +76,7 @@ void bird::tick_v2_0(){
 void bird::RefreshColor(double max)
 {
     int r,g,b;
-    double l = this->getV().lenth() / max;
+    double l = this->getV().length() / max;
     if(l <= 0.25){
         r = 0;
         g = int(255 * l / 0.25);
