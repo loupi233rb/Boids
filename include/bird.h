@@ -4,6 +4,7 @@
 
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtx/norm.hpp>
 #include <vector>
 #include <cmath>
 #include <random>
@@ -16,25 +17,77 @@ struct EnvSetting;
 struct BirdSetting;
 
 
-// 自己写的2D向量结构体，懒得改用glm了
-struct vector2{
-    double x,y;
-    vector2(float x=0,float y=0):x(x),y(y){};
-    vector2 operator+(const vector2& other) const;
-    vector2 operator-(const vector2& other) const;
-    vector2 operator*(float scalar) const;
-    vector2 operator/(float num) const;
-    vector2& operator+=(const vector2& other);
-    vector2& operator-=(const vector2& other);
-    vector2& operator*=(float s);
-    vector2& operator/=(float s);
-    vector2 limit(float maxForce);
-    double distanceToSq(const vector2 other) const;
-    double lenth() const;
-    vector2 rotate(float theta);
-    vector2 normalize() const;
-    void print();
-    void zero();
+struct vector2 : glm::vec2 {
+    using glm::vec2::vec;
+    vector2():glm::vec2(0.0f, 0.0f){};
+    vector2(float x, float y) : glm::vec2(x,y){};
+    vector2(const glm::vec2& vec) : glm::vec2(vec) {}
+    glm::vec2 v() const { return static_cast<glm::vec2>(*this); };
+
+    vector2 limit(float maxForce) {
+        if(length() <= maxForce) return *this;
+        else{
+            *this = glm::normalize(this->v()) * maxForce;
+            return *this;
+        } ;
+    };
+    float distanceToSq(const vector2& other) {
+        return glm::length2(this->v() - other.v());
+    };
+    float length() const {
+        return glm::length(this->v());
+    }
+    vector2 rotate(float theta) {
+        float rx = x*cos(theta)-y*sin(theta);
+        float ry = x*sin(theta)+y*cos(theta);
+        x = rx;
+        y = ry;
+        return *this;
+    };
+    vector2 normalize() {
+        if (length() <= 10e-8) return *this;
+        *this = glm::normalize(this->v());
+        return *this;
+    };
+    void print() {
+        printf("(%f, %f)",x,y);
+    };
+    void zero() {
+        *this = glm::vec2(0.0f, 0.0f);
+    };
+
+    vector2 operator*(float scalar) const {
+        return vector2(this->x * scalar, this->y * scalar);
+    }
+    vector2 operator/(float scalar) const {
+        return vector2(this->x / scalar, this->y / scalar);
+    }
+    vector2 operator+(const vector2& other) const {
+        return vector2(this->x + other.x, this->y + other.y);
+    }
+    vector2 operator-(const vector2& other) const {
+        return vector2(this->x - other.x, this->y - other.y);
+    }
+    vector2& operator+=(const vector2& other) {
+        this->x += other.x;
+        this->y += other.y;
+        return *this;
+    }
+    vector2& operator-=(const vector2& other) {
+        this->x -= other.x;
+        this->y -= other.y;
+        return *this;
+    }
+    vector2& operator*=(float scalar) {
+        this->x *= scalar;
+        this->y *= scalar;
+        return *this;
+    }
+    vector2& operator/=(float scalar) {
+        this->x /= scalar;
+        this->y /= scalar;
+        return *this;
+    }
 };
 
 
