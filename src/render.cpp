@@ -46,28 +46,28 @@ void Renderer::initBuffers(){
     bindDoubleBufferVBO(VAO[1], shapeVBO, shapeEBO, instanceVBO[1]);
 }
 
-inline double wrapPi(double a){
-    while (a >  glm::pi<double>()) a -= 2*glm::pi<double>();
-    while (a < -glm::pi<double>()) a += 2*glm::pi<double>();
+inline float wrapPi(float a){
+    while (a >  glm::pi<float>()) a -= 2*glm::pi<float>();
+    while (a < -glm::pi<float>()) a += 2*glm::pi<float>();
     return a;
 }
 
-inline double lerpAngle(double a, double b, double t){
+inline float lerpAngle(float a, float b, float t){
     float d = wrapPi(b - a);     // 最短角差
     return a + d * t;
 }
 
-double Renderer::getLERP(){
-    if(!flockStateBuffer.ready()) return 0.0;
+float Renderer::getLERP(){
+    if(!flockStateBuffer.ready()) return 0.0f;
     auto now = std::chrono::high_resolution_clock::now();
-    double elapsed = std::chrono::duration<double>(now - flockStateBuffer.capTime).count();
-    double t = elapsed / eset.DT;
+    float elapsed = std::chrono::duration<float>(now - flockStateBuffer.capTime).count();
+    float t = elapsed / eset.DT;
     return t;
 }
 
 void Renderer::updateInstances(){
-    double t = getLERP();
-    t = std::clamp(t, 0.0, 1.0);
+    float t = getLERP();
+    t = std::clamp(t, 0.0f, 1.0f);
     if(instances.size() != birds.size()) instances.resize(birds.size());
     if(flockStateBuffer.ready() == false) return;
     for(int i=0;i<birds.size();i++){
@@ -76,8 +76,8 @@ void Renderer::updateInstances(){
         glm::mat4 model = glm::mat4(1.0f);
         float theta = std::atan2(cur.velocity.y, cur.velocity.x);
         float prevTheta = std::atan2(prev.velocity.y, prev.velocity.x);
-        theta = lerpAngle(prevTheta, theta, (float)t);
-        vector2 interpPos = prev.position * (1.0 - t) + cur.position * t;
+        theta = lerpAngle(prevTheta, theta, t);
+        glm::vec2 interpPos = prev.position * (1.0f - t) + cur.position * t;
         model = glm::translate(model, glm::vec3(interpPos.x, interpPos.y, 0.0f));
         model = glm::rotate(model, theta, glm::vec3(0.0f, 0.0f, 1.0f));
         float scale = 10.0f;
