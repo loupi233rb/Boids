@@ -75,7 +75,7 @@ void Renderer::updateInstances(){
         float scale = 10.0f;
         model = glm::scale(model, glm::vec3(scale, scale, 1.0f));
         instances[i].model = model;
-        instances[i].color = glm::vec4(cur.color, 1.0f);
+        instances[i].color = glm::vec4(glm::mix(prev.color, cur.color, t), 1.0f);
     }
 }
 
