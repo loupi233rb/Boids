@@ -9,6 +9,7 @@
 #include <cmath>
 #include <random>
 #include <chrono>
+#include <mutex>
 
 
 class bird;
@@ -148,15 +149,18 @@ struct birdState{
     glm::vec3 color;
 };
 
-class FlockStateBuffer{
-private:
-    bool isReady;
-public:
-    FlockStateBuffer():isReady(false){};
+struct FlockSnapshot {
     std::vector<birdState> prev;
     std::vector<birdState> cur;
-    std::chrono::time_point<std::chrono::high_resolution_clock> capTime;
+    std::chrono::steady_clock::time_point capTime;
+};
+
+class FlockStateBuffer{
+    mutable std::mutex mutex;
+    FlockSnapshot state;
+    bool isReady = false;
+public:
     void init(int size);
     void capture(const std::vector<bird*> &birds);
-    bool ready() const {return isReady;}; 
+    bool read(FlockSnapshot& snapshot) const;
 };

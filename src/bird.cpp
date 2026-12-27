@@ -271,21 +271,29 @@ std::vector<bird*> CellGrid::getNeibors(bird* self, const std::string &type){
 
 void FlockStateBuffer::init(int size)
 {
-    prev.resize(size);
-    cur.resize(size);
+    std::lock_guard<std::mutex> lock(mutex);
+    state.prev.resize(size);
+    state.cur.resize(size);
+    isReady = false;
 }
 
 void FlockStateBuffer::capture(const std::vector<bird*> &birds)
 {
-    this->isReady = false;
+    std::lock_guard<std::mutex> lock(mutex);
+    state.prev.swap(state.cur);
+    state.cur.resize(birds.size());
     for(size_t i=0; i<birds.size(); i++){
-        prev[i].position = cur[i].position;
-        prev[i].velocity = cur[i].velocity;
-        prev[i].color = cur[i].color;
-        cur[i].position = birds[i]->getPos();
-        cur[i].velocity = birds[i]->getV();
-        cur[i].color = birds[i]->color;
+        state.cur[i] = {birds[i]->getPos(), birds[i]->getV(), birds[i]->color};
     }
-    this->capTime = std::chrono::high_resolution_clock::now();
-    this->isReady = true;
+    if (!isReady || state.prev.size() != state.cur.size()) state.prev = state.cur;
+    state.capTime = std::chrono::steady_clock::now();
+    isReady = true;
+}
+
+bool FlockStateBuffer::read(FlockSnapshot& snapshot) const
+{
+    std::lock_guard<std::mutex> lock(mutex);
+    if (!isReady) return false;
+    snapshot = state;
+    return true;
 }

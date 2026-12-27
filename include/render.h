@@ -22,6 +22,7 @@ private:
     GLuint shapeVBO, shapeEBO;
     GLuint instanceVBO[2];
     std::vector<birdInstance> instances;
+    FlockSnapshot snapshot;
 public:
     Shader shader;
     bool start;
@@ -34,7 +35,6 @@ public:
     void initShader(const char* vertexPath, const char* fragmentPath);
     void initBuffers();
     void updateInstances();
-    float getLERP();
     void bindDoubleBufferVBO(GLuint vao, GLuint shapeVBO, GLuint shapeEBO, GLuint instanceVBO);
     void render(GLFWwindow *window);
 };

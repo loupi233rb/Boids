@@ -57,22 +57,14 @@ inline float lerpAngle(float a, float b, float t){
     return a + d * t;
 }
 
-float Renderer::getLERP(){
-    if(!flockStateBuffer.ready()) return 0.0f;
-    auto now = std::chrono::high_resolution_clock::now();
-    float elapsed = std::chrono::duration<float>(now - flockStateBuffer.capTime).count();
-    float t = elapsed / eset.DT;
-    return t;
-}
-
 void Renderer::updateInstances(){
-    float t = getLERP();
-    t = std::clamp(t, 0.0f, 1.0f);
-    if(instances.size() != birds.size()) instances.resize(birds.size());
-    if(flockStateBuffer.ready() == false) return;
-    for(int i=0;i<birds.size();i++){
-        auto& prev = flockStateBuffer.prev[i];
-        auto& cur = flockStateBuffer.cur[i];
+    if (!flockStateBuffer.read(snapshot)) return;
+    const auto elapsed = std::chrono::steady_clock::now() - snapshot.capTime;
+    const float t = std::clamp(float(std::chrono::duration<double>(elapsed).count() / eset.DT), 0.0f, 1.0f);
+    instances.resize(snapshot.cur.size());
+    for(size_t i=0;i<instances.size();i++){
+        const auto& prev = snapshot.prev[i];
+        const auto& cur = snapshot.cur[i];
         glm::mat4 model = glm::mat4(1.0f);
         float theta = std::atan2(cur.velocity.y, cur.velocity.x);
         float prevTheta = std::atan2(prev.velocity.y, prev.velocity.x);
