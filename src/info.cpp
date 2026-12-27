@@ -123,20 +123,30 @@ GLFWwindow *InitGLFW(){
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
     //glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
+    glfwWindowHint(GLFW_SAMPLES, 4);
     GLFWwindow* window = glfwCreateWindow(windowWidth, windowHeight, "Boids by loupi233", NULL, NULL);
-    glfwMaximizeWindow(window);
+    if (!window) {
+        glfwWindowHint(GLFW_SAMPLES, 0);
+        window = glfwCreateWindow(windowWidth, windowHeight, "Boids by loupi233", NULL, NULL);
+    }
     if (window == NULL)
     {
         std::cout << "Failed to create GLFW window" << std::endl;
         glfwTerminate();
         return nullptr;
     }
+    glfwMaximizeWindow(window);
     glfwMakeContextCurrent(window);
     if (!gladLoadGL(glfwGetProcAddress))
     {
         std::cout << "Failed to initialize GLAD" << std::endl;
         return nullptr;
     }
+
+    GLint samples = 0;
+    glGetIntegerv(GL_SAMPLES, &samples);
+    if (samples > 0) glEnable(GL_MULTISAMPLE);
+    std::cout << "MSAA samples: " << samples << std::endl;
 
     glfwSwapInterval(1);
 
@@ -160,6 +170,7 @@ void InitialSetting(){
     SetMXY();
 
     window = InitGLFW();
+    if (!window) return;
     glfwGetWindowSize(window, &windowWidth, &windowHeight);
 
     int frameW, frameH;
