@@ -45,7 +45,7 @@ int main()
     while(!glfwWindowShouldClose(window))
     {
         processInput(window);
-        glfwPollEvents();
+        glfwWaitEventsTimeout(0.01);
     }
     
     RUNNING[0] = false;
