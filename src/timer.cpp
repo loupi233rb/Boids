@@ -146,6 +146,12 @@ void GTimer::step(){
 	}
 
 	this->curStep = 0;
+	// 从本轮采样时刻算起，任务耗时计入下一轮。分段等待以便及时检查退出标志。
+	const auto deadline = current + std::chrono::ceil<clock::duration>(deltaTime - accumulator);
+	const auto nextCheck = clock::now() + std::chrono::milliseconds(10);
+	// maxStep 为 0 时每步都会清空余量，提前唤醒以减少长期漂移。
+	const auto wake = deadline - std::chrono::microseconds(850);
+	sleepUntil(wake < nextCheck ? wake : nextCheck);
 	return;
 }
 

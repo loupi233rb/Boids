@@ -49,7 +49,7 @@ public:
 class GTimer
 {
 private:
-	using clock = std::chrono::high_resolution_clock;
+	using clock = std::chrono::steady_clock;
 	using duration = std::chrono::duration<double, std::ratio<1>>;
 	clock::time_point startTime;
 	clock::time_point startCountTime;

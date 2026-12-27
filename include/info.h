@@ -7,6 +7,7 @@
 #include "key.h"
 #include "mouse.h"
 #include <vector>
+#include <atomic>
 #include <cmath>
 
 #include <glad/gl.h>
@@ -67,7 +68,7 @@ GLFWwindow *InitGLFW();
 extern EnvSetting eset;
 extern BirdSetting bset;
 
-extern bool RUNNING[3];
+extern std::atomic_bool RUNNING[3];
 
 extern std::vector<bird*> birds;
 extern FlockStateBuffer flockStateBuffer;

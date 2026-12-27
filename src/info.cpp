@@ -11,7 +11,7 @@
 
 EnvSetting eset;
 BirdSetting bset;
-bool RUNNING[3];
+std::atomic_bool RUNNING[3];
 std::vector<bird*> birds;
 FlockStateBuffer flockStateBuffer;
 Renderer renderer;
