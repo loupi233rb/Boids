@@ -27,14 +27,32 @@ void HighPrecisionTimer::reset() {
 
 #include <thread>
 
+namespace {
+void sleepUntil(std::chrono::steady_clock::time_point wake) {
+	if (wake <= std::chrono::steady_clock::now()) return;
+#if defined(_WIN32) && defined(CREATE_WAITABLE_TIMER_HIGH_RESOLUTION)
+	// Windows 上普通睡眠的粒度可能超过一整个渲染帧。
+	struct Timer {
+		HANDLE handle = CreateWaitableTimerExW(nullptr, nullptr,
+			CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_MODIFY_STATE | SYNCHRONIZE);
+		~Timer() { if (handle) CloseHandle(handle); }
+	};
+	thread_local Timer timer;
+	using ticks = std::chrono::duration<LONGLONG, std::ratio<1, 10000000>>;
+	LARGE_INTEGER due;
+	due.QuadPart = -std::chrono::duration_cast<ticks>(wake - std::chrono::steady_clock::now()).count();
+	if (due.QuadPart >= 0) return;
+	if (timer.handle && SetWaitableTimer(timer.handle, &due, 0, nullptr, nullptr, FALSE)
+		&& WaitForSingleObject(timer.handle, INFINITE) == WAIT_OBJECT_0) return;
+#endif
+	std::this_thread::sleep_until(wake);
+}
+}
+
 void FrameRateController::wait(){
-	auto current_time = clock::now();
-	auto elapsed_time = current_time - this->last_frame_time;
-	auto sleep_time = this->target_frame_time - elapsed_time;
-	// std::this_thread::sleep_until(last_frame_time + target_frame_time);
-	do{
-		sleep_time = last_frame_time + this->target_frame_time - clock::now();
-	} while(sleep_time > frame_duration::zero());
+	const auto deadline = last_frame_time + std::chrono::ceil<clock::duration>(target_frame_time);
+	sleepUntil(deadline - std::chrono::microseconds(850));
+	while (clock::now() < deadline) {}
 	last_frame_time = clock::now();
 	UpgrateFrameCount();
 	return;

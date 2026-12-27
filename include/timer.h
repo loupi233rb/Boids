@@ -20,7 +20,7 @@ public:
 
 class FrameRateController{
 private:
-	using clock = std::chrono::high_resolution_clock;
+	using clock = std::chrono::steady_clock;
 	using frame_duration = std::chrono::duration<double, std::ratio<1>>;
 	
 	clock::time_point last_frame_time;
