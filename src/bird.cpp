@@ -234,24 +234,25 @@ void CellGrid::refresh(){
 std::vector<bird*> CellGrid::getNeibors(bird* self, const std::string &type){
     std::vector<bird*> neighbors;
     int r, c, idx;
-    cellnet targetnet;
+    const cellnet* selected;
     int grid_size;
     if(type == "separation"){
-        targetnet = sepnet;
+        selected = &sepnet;
         grid_size = bset.s_r;
     }
     else if(type == "alignment"){
-        targetnet = alinet;
+        selected = &alinet;
         grid_size = bset.a_r;
     }
     else if(type == "cohesion"){
-        targetnet = cohnet;
+        selected = &cohnet;
         grid_size = bset.c_r;
     }
     else{
         return neighbors;
     }
 
+    const cellnet& targetnet = *selected;
     r = std::floor(self->getPos().x / grid_size);
     c = std::floor(self->getPos().y / grid_size);
 
