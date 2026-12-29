@@ -17,7 +17,7 @@ void render_tick()
     glfwMakeContextCurrent(window);
     while(RUNNING[1]){
         renderer.updateInstances();
-        renderer.render(window);
+        if (renderer.drawFrame()) glfwSwapBuffers(window);
         Rfrc.wait();
     }
 }

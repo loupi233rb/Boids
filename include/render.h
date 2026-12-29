@@ -31,7 +31,7 @@ public:
     void initBuffers();
     void updateInstances();
     void bindDoubleBufferVBO(GLuint vao, GLuint shapeVBO, GLuint shapeEBO, GLuint instanceVBO);
-    void render(GLFWwindow *window);
+    bool drawFrame();
 };
 
 namespace BoidDebugWindow{

@@ -80,12 +80,12 @@ void Renderer::updateInstances(){
     }
 }
 
-void Renderer::render(GLFWwindow *window){
-    if(instances.size() == 0) return;
+bool Renderer::drawFrame(){
+    if(instances.empty()) return false;
     auto frameCamera = readInput().camera;
     const int frameW = frameCamera._camera_screenWidth;
     const int frameH = frameCamera._camera_screenHeight;
-    if(frameW <=0 || frameH <=0) return;
+    if(frameW <=0 || frameH <=0) return false;
     glViewport(0,0,frameW,frameH);
     glClearColor(0.6f, 0.6f, 0.6f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -105,7 +105,7 @@ void Renderer::render(GLFWwindow *window){
 
     BoidDebugWindow::draw(Rfrc.getFps());
 
-    glfwSwapBuffers(window);
+    return true;
 }
 
 Renderer::~Renderer(){
