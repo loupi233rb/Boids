@@ -60,8 +60,8 @@ private:
 	using duration = std::chrono::duration<double, std::ratio<1>>;
 	clock::time_point startTime;
 	clock::time_point startCountTime;
-	duration accumulator;
-	duration deltaTime;
+	clock::duration accumulator;
+	clock::duration deltaTime;
 	duration fpsRefreshGap;
 	mutable std::mutex ratesMutex;
 	Rates rates;

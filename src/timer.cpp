@@ -1,6 +1,7 @@
 #include "timer.h"
 
 #include <stdio.h>
+#include <stdexcept>
 
 #if defined(WIN32)
 HighPrecisionTimer::HighPrecisionTimer() {
@@ -97,7 +98,9 @@ GTimer::GTimer(double rate, int maxstep, double fpsRfGap){
 }
 
 void GTimer::configure(double rate, int maxstep, double fpsRfGap){
-	this->deltaTime = duration(1.0 / rate);
+	if (!(rate >= 1.0 / duration(clock::duration::max()).count() && rate <= double(clock::period::den) / clock::period::num))
+		throw std::invalid_argument("Timer rate outside clock range");
+	this->deltaTime = std::chrono::round<clock::duration>(duration(1.0 / rate));
 	this->maxStep = maxstep;
 	this->fpsRefreshGap = duration(fpsRfGap);
 	init();
@@ -113,7 +116,7 @@ void GTimer::init(){
 	rates = {};
 	this->startTime = clock::now();
 	this->startCountTime = clock::now();
-	this->accumulator = duration::zero();
+	this->accumulator = clock::duration::zero();
 	this->totalCount = 0;
 	this->stepCount = 0;
 	this->curStep = 0;
@@ -125,7 +128,7 @@ void GTimer::addTask(const std::function<void()>& task){
 
 void GTimer::step(){
 	clock::time_point current = clock::now();
-	this->accumulator += std::chrono::duration_cast<duration>(current - this->startTime);
+	this->accumulator += current - startTime;
 	startTime = current;
 	while(this->accumulator >= this->deltaTime){
 		this->accumulator -= this->deltaTime;
@@ -135,7 +138,8 @@ void GTimer::step(){
 		}
 		stepCount++;
 		if(this->curStep > this->maxStep){
-			this->accumulator = duration::zero();
+			// 保留下一步已积累的时间，只跳过超过补步上限的完整周期。
+			accumulator %= deltaTime;
 			break;
 		}
 	}
@@ -153,14 +157,12 @@ void GTimer::step(){
 
 	this->curStep = 0;
 	// 从本轮采样时刻算起，任务耗时计入下一轮。分段等待以便及时检查退出标志。
-	const auto deadline = current + std::chrono::ceil<clock::duration>(deltaTime - accumulator);
+	const auto deadline = current + (deltaTime - accumulator);
 	const auto nextCheck = clock::now() + std::chrono::milliseconds(10);
-	// maxStep 为 0 时每步都会清空余量，提前唤醒以减少长期漂移。
-	const auto wake = deadline - std::chrono::microseconds(850);
-	sleepUntil(wake < nextCheck ? wake : nextCheck);
+	sleepUntil(deadline < nextCheck ? deadline : nextCheck);
 	return;
 }
 
 double GTimer::getLERP(){
-	return this->accumulator.count() / this->deltaTime.count();
+	return static_cast<double>(accumulator.count()) / deltaTime.count();
 }
