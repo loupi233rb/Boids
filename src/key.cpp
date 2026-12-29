@@ -1,3 +1,4 @@
+#include "info.h"
 #include "key.h"
 
 #include <cstring>

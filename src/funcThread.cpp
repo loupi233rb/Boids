@@ -20,6 +20,7 @@ void render_tick()
         if (renderer.drawFrame()) glfwSwapBuffers(window);
         Rfrc.wait();
     }
+    glfwMakeContextCurrent(nullptr);
 }
 
 void tick()

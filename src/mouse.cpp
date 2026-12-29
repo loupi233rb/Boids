@@ -1,3 +1,6 @@
+#include "info.h"
+#include <imgui.h>
+#include <algorithm>
 #include "mouse.h"
 
 void Mouse::scroll_callback(GLFWwindow* window, double xoffset, double yoffset){

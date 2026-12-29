@@ -43,7 +43,8 @@ endif()
 
 add_library(BoidCore OBJECT ${SOURCE}
     src/funcThread.cpp src/info.cpp src/key.cpp
-    src/mouse.cpp src/render.cpp src/timer.cpp)
+    src/platform.cpp src/mouse.cpp src/timer.cpp
+    src/render.cpp src/ui.cpp)
 add_executable(Boid src/main.cpp)
 target_link_libraries(Boid PRIVATE BoidCore)
 add_executable(BoidMotion EXCLUDE_FROM_ALL tests/motion.cpp)

@@ -118,6 +118,6 @@ int main(int argc, char** argv) {
             if (glfwWindowShouldClose(window) || glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS) return 1;
         }
     }
-    for (auto* b : birds) delete b;
+    shutdownApplication();
     return ok ? 0 : 1;
 }

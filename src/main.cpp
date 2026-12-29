@@ -15,7 +15,7 @@
 
 #include <glad/gl.h>
 #include <GLFW/glfw3.h>
-#include <json.hpp>
+
 
 
 void processInput(GLFWwindow *window)
@@ -58,9 +58,7 @@ int main()
     render_thread.join();
     ai_thread.join();
 
-    for(auto *i:birds){
-        delete i;
-    }
+    shutdownApplication();
     
     return 0;
 }

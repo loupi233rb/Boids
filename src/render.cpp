@@ -1,5 +1,6 @@
 #include "render.h"
 #include "shape.h"
+#include <algorithm>
 #include <iterator>
 #include "info.h"
 
@@ -121,46 +122,12 @@ bool Renderer::drawFrame(){
     return true;
 }
 
-Renderer::~Renderer(){
+void Renderer::shutdown(){
     if (!shader.ID) return;
     glDeleteVertexArrays(2, VAO);
     glDeleteBuffers(1, &shapeVBO);
     glDeleteBuffers(1, &shapeEBO);
     glDeleteBuffers(2, instanceVBO);
     shader.deleteProgram();
-}
-
-namespace BoidDebugWindow{
-    namespace {
-        std::mutex drawMutex;
-        ImDrawData* drawData = nullptr;
-        double renderFps = 0;
-    }
-
-    // 事件回调和新帧构建均在主线程，绘制期间不重用 ImGui 的顶点数据。
-    void update(){
-        std::lock_guard<std::mutex> lock(drawMutex);
-        ImGui_ImplGlfw_NewFrame();
-        ImGui::NewFrame();
-        ImGui::Begin("Boid Debug Window");
-
-        ImGui::Text("PosNow: %.1f, %.1f", camera.lastX, camera.lastY);
-        ImGui::Text("Zoom: %.2f", camera.zoom);
-        ImGui::Text("Window Size : %d x %d", windowWidth, windowHeight);
-        ImGui::Text("Render Fps: %.2f", renderFps);
-        const auto logic = Lfrc.getRates();
-        const auto ai = Afrc.getRates();
-        ImGui::Text("Logic: %.2f steps/s, %.0f polls/s", logic.stepsPerSecond, logic.pollsPerSecond);
-        ImGui::Text("AI: %.2f steps/s, %.0f polls/s", ai.stepsPerSecond, ai.pollsPerSecond);
-
-        ImGui::End();
-        ImGui::Render();
-        drawData = ImGui::GetDrawData();
-    }
-
-    void draw(double fps){
-        std::lock_guard<std::mutex> lock(drawMutex);
-        renderFps = fps;
-        if (drawData) ImGui_ImplOpenGL3_RenderDrawData(drawData);
-    }
+    shader.ID = 0;
 }

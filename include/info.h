@@ -14,7 +14,7 @@
 #include <GLFW/glfw3.h>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
-#include <json.hpp>
+#include "ui.h"
 
 class FrameRateController;
 class GTimer;
@@ -22,7 +22,8 @@ class KeyManager;
 class Mouse;
 inline void SetMXY();
 void InitialSetting();
-static void glfw_error_callback(int error, const char* description);
+void shutdownApplication();
+std::filesystem::path assetDirectory();
 void framebuffer_size_callback(GLFWwindow* window, int width, int height);
 GLFWwindow *InitGLFW();
 
