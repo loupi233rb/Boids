@@ -1,5 +1,6 @@
 #include "render.h"
 #include "shape.h"
+#include <iterator>
 #include "info.h"
 
 void Renderer::initShader(const char* vertexPath, const char* fragmentPath){
@@ -111,7 +112,7 @@ bool Renderer::drawFrame(){
     glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)(sizeof(birdInstance) * instances.size()), instances.data(), GL_DYNAMIC_DRAW);
     glBindVertexArray(VAO[bufferIndex]);
     // 绘制
-    glDrawElementsInstanced(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0, (GLsizei)instances.size());
+    glDrawElementsInstanced(GL_TRIANGLES, static_cast<GLsizei>(std::size(bird_shape_indices)), GL_UNSIGNED_INT, 0, (GLsizei)instances.size());
     glBindVertexArray(0);
     bufferIndex = 1 - bufferIndex;
 
