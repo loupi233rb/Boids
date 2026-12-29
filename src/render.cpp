@@ -4,6 +4,7 @@
 
 void Renderer::initShader(const char* vertexPath, const char* fragmentPath){
     shader = Shader(vertexPath, fragmentPath);
+    shader.use();
 }
 
 inline void Renderer::bindDoubleBufferVBO(GLuint vao, GLuint shapevbo, GLuint shapeebo, GLuint instancevbo){
