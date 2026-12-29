@@ -4,7 +4,7 @@
 
 ## 在 Windows 上运行
 
-需要 CMake、Ninja、MSYS2 UCRT64 的 GCC 和支持 OpenGL 3.3 Core 的显卡驱动。Windows 优先使用本地 `external/glfw-3.4/bin/libglfw3.a`，其次查找已安装的 GLFW 3.4。两者都缺失时，CMake 会从官方仓库下载 3.4 源码，验证 SHA-256 后编译。离线时可在配置命令中追加 `-DFETCHCONTENT_SOURCE_DIR_GLFW=D:/deps/glfw-3.4`，指向已解压的 GLFW 源码根目录。旧的本地 `test/CMakeLists.txt` 是可选项，无须手动创建。
+需要 CMake、Ninja、MSYS2 UCRT64 的 GCC 和支持 OpenGL 3.3 Core 的显卡驱动。CMake 优先查找已安装的 GLFW 3.4。缺失时，会从官方仓库下载 3.4 源码，验证 SHA-256 后编译。离线时可在配置命令中追加 `-DFETCHCONTENT_SOURCE_DIR_GLFW=D:/deps/glfw-3.4`，指向已解压的 GLFW 源码根目录。旧的本地 `test/CMakeLists.txt` 是可选项，无须手动创建。
 
 在仓库根目录打开 PowerShell。把第一行改为本机含有 `gcc.exe` 和 `g++.exe` 的 UCRT64 目录。若 Scoop 更新后 `current` 中没有编译器，可改用仍装有 GCC 的版本目录。更换编译器时请换一个构建目录，避免复用旧的 CMake 缓存。
 

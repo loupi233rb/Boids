@@ -16,7 +16,7 @@ cmake -S . -B build/release -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPIL
 if ($LASTEXITCODE -eq 0) { cmake --build build/release --target Boid --parallel 4 }
 ```
 
-产物为 `build/release/Boid.exe`。CMake 优先使用本地 GLFW 静态库，否则查找已安装的 GLFW 3.4 或下载源码构建。配置时会复制配置文件和着色器，运行时以 `build/release` 为工作目录。仅要求编译时不启动程序。
+产物为 `build/release/Boid.exe`。CMake 查找已安装的 GLFW 3.4 或下载源码构建。离线时追加 `-DFETCHCONTENT_SOURCE_DIR_GLFW="$PWD/build/vendor/glfw-3.4"` 指定已解压的源码。配置时会复制配置文件和着色器，运行时以 `build/release` 为工作目录。仅要求编译时不启动程序。
 
 ## 性能对比
 
