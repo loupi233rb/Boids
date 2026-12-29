@@ -130,7 +130,12 @@ namespace Rule
 struct cellnet{
     int rows;
     int cols;
-    std::vector<std::vector<bird*>> net;
+    float radius;
+    std::vector<size_t> offsets;
+    std::vector<bird*> entries;
+    void initialize(float size);
+    size_t index(const bird* b) const;
+    void rebuild(const std::vector<bird*>& flock);
 };
 
 class CellGrid{

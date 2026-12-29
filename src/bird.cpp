@@ -2,6 +2,8 @@
 #include "simulation.h"
 #include <cmath>
 #include <random>
+#include <algorithm>
+#include <numeric>
 
 
 
@@ -178,85 +180,55 @@ namespace Rule
     }
 }
 
+void cellnet::initialize(float size) {
+    radius = size;
+    rows = int(std::ceil(eset.MX / radius));
+    cols = int(std::ceil(eset.MY / radius));
+    offsets.resize(size_t(rows) * cols + 1);
+}
+
+size_t cellnet::index(const bird* b) const {
+    const auto p = b->getPos();
+    return size_t(p.x / radius) * cols + size_t(p.y / radius);
+}
+
+void cellnet::rebuild(const std::vector<bird*>& flock) {
+    // Prefix sums give cell ends. Fill backwards to preserve insertion order
+    // and turn those ends into starts without a second array of cursors.
+    std::fill(offsets.begin(), offsets.end(), 0);
+    entries.resize(flock.size());
+    for (auto* b : flock) ++offsets[index(b)];
+    std::partial_sum(offsets.begin(), offsets.end(), offsets.begin());
+    for (auto it=flock.rbegin(); it!=flock.rend(); ++it)
+        entries[--offsets[index(*it)]] = *it;
+}
+
 void CellGrid::Initialize(){
-    sepnet.rows = std::ceil(eset.MX / bset.s_r);
-    sepnet.cols = std::ceil(eset.MY / bset.s_r);
-    sepnet.net.resize(sepnet.rows * sepnet.cols);
-
-    alinet.rows = std::ceil(eset.MX / bset.a_r);
-    alinet.cols = std::ceil(eset.MY / bset.a_r);
-    alinet.net.resize(alinet.rows * alinet.cols);
-
-    cohnet.rows = std::ceil(eset.MX / bset.c_r);
-    cohnet.cols = std::ceil(eset.MY / bset.c_r);
-    cohnet.net.resize(cohnet.rows * cohnet.cols);
+    sepnet.initialize(bset.s_r);
+    alinet.initialize(bset.a_r);
+    cohnet.initialize(bset.c_r);
 }
 
 void CellGrid::refresh(){
-    for(auto &cell : sepnet.net){
-        cell.clear();
-    }
-    for(auto &cell : alinet.net){
-        cell.clear();
-    }
-    for(auto &cell : cohnet.net){
-        cell.clear();
-    }
-    
-    for(auto *b : birds){
-        int r, c, idx;
-        // separation
-        r = std::floor(b->getPos().x / bset.s_r);
-        c = std::floor(b->getPos().y / bset.s_r);
-        idx = r * sepnet.cols + c;
-        sepnet.net[idx].push_back(b);
-        // alignment
-        r = std::floor(b->getPos().x / bset.a_r);
-        c = std::floor(b->getPos().y / bset.a_r);
-        idx = r * alinet.cols + c;
-        alinet.net[idx].push_back(b);
-        // cohesion
-        r = std::floor(b->getPos().x / bset.c_r);
-        c = std::floor(b->getPos().y / bset.c_r);
-        idx = r * cohnet.cols + c;
-        cohnet.net[idx].push_back(b);
-    }
+    sepnet.rebuild(birds);
+    alinet.rebuild(birds);
+    cohnet.rebuild(birds);
 }
 
 std::vector<bird*> CellGrid::getNeibors(bird* self, const std::string &type){
+    const cellnet* grid = nullptr;
+    if (type == "separation") grid = &sepnet;
+    else if (type == "alignment") grid = &alinet;
+    else if (type == "cohesion") grid = &cohnet;
+    else return {};
+    const auto p = self->getPos();
+    const int row = int(p.x / grid->radius), col = int(p.y / grid->radius);
     std::vector<bird*> neighbors;
-    int r, c, idx;
-    const cellnet* selected;
-    int grid_size;
-    if(type == "separation"){
-        selected = &sepnet;
-        grid_size = bset.s_r;
-    }
-    else if(type == "alignment"){
-        selected = &alinet;
-        grid_size = bset.a_r;
-    }
-    else if(type == "cohesion"){
-        selected = &cohnet;
-        grid_size = bset.c_r;
-    }
-    else{
-        return neighbors;
-    }
-
-    const cellnet& targetnet = *selected;
-    r = std::floor(self->getPos().x / grid_size);
-    c = std::floor(self->getPos().y / grid_size);
-
-    for(int i = -1; i <= 1; i++){
-        for(int j = -1; j <= 1; j++){
-            int nr = r + i;
-            int nc = c + j;
-            if(nr >= 0 && nr < targetnet.rows && nc >= 0 && nc < targetnet.cols){
-                idx = nr * targetnet.cols + nc;
-                neighbors.insert(neighbors.end(), targetnet.net[idx].begin(), targetnet.net[idx].end());
-            }
-        }
+    for (int r=std::max(0,row-1); r<=std::min(grid->rows-1,row+1); ++r) {
+        const size_t base = size_t(r) * grid->cols;
+        const auto begin = grid->offsets[base + std::max(0, col-1)];
+        const auto end = grid->offsets[base + std::min(grid->cols, col+2)];
+        neighbors.insert(neighbors.end(), grid->entries.begin()+begin, grid->entries.begin()+end);
     }
     return neighbors;
 }
