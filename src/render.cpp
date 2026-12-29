@@ -93,21 +93,14 @@ void Renderer::render(GLFWwindow *window){
     projection = camera.getProjectionMatrix();
     shader.setMat4("view", view);
     shader.setMat4("projection", projection);
-    // 切换写入缓冲区，并对更新后的数据进行写入
-    glBindBuffer(GL_ARRAY_BUFFER, instanceVBO[curWrite]);
+    // 本帧上传和绘制使用同一组实例数据，下一帧再轮换缓冲区。
+    glBindBuffer(GL_ARRAY_BUFFER, instanceVBO[bufferIndex]);
     glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)(sizeof(birdInstance) * instances.size()), instances.data(), GL_DYNAMIC_DRAW);
-    if(start){
-        start = false;
-        std::swap(curWrite, curDraw);
-        return;
-    }
-    glBindVertexArray(VAO[curDraw]);
-    glBindBuffer(GL_ARRAY_BUFFER, instanceVBO[curDraw]);
+    glBindVertexArray(VAO[bufferIndex]);
     // 绘制
     glDrawElementsInstanced(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0, (GLsizei)instances.size());
     glBindVertexArray(0);
-    // 切换读写缓冲区索引
-    std::swap(curWrite, curDraw);
+    bufferIndex = 1 - bufferIndex;
 
     // 调试窗口
     ImGui_ImplOpenGL3_NewFrame();
