@@ -49,8 +49,20 @@ InputSnapshot readInput(){
 }
 
 // 读取配置文件
-void ReadSetting(){
-    std::ifstream config_file("config.json");
+static std::filesystem::path assetDirectory(){
+#ifdef _WIN32
+    std::wstring path(32768, L'\0');
+    const auto length = GetModuleFileNameW(nullptr, path.data(), DWORD(path.size()));
+    if (!length || length == path.size()) throw std::runtime_error("GetModuleFileNameW failed");
+    path.resize(length);
+    return std::filesystem::path(path).parent_path();
+#else
+    return std::filesystem::read_symlink("/proc/self/exe").parent_path();
+#endif
+}
+
+static void ReadSetting(const std::filesystem::path& file){
+    std::ifstream config_file(file);
     nlohmann::json config = nlohmann::json::parse(config_file);
     nlohmann::json temp;
     try
@@ -177,6 +189,7 @@ GLFWwindow *InitGLFW(){
     glfwSwapInterval(0); // 0 = no vsync
 
     ImGui::CreateContext();
+    ImGui::GetIO().IniFilename = nullptr;
     ImGui_ImplGlfw_InitForOpenGL(window, true);
     ImGui_ImplOpenGL3_Init("#version 330");
     ImGui_ImplOpenGL3_NewFrame();
@@ -186,7 +199,18 @@ GLFWwindow *InitGLFW(){
 
 // 全局共享变量统一由info.cpp管理和初始化，仅需调用一次
 void InitialSetting(){
-    ReadSetting();
+    std::filesystem::path assets;
+    try {
+        assets = assetDirectory();
+        for (auto name : {"config.json", "shader/boids.vs", "shader/boids.fs"}) {
+            if (!std::filesystem::is_regular_file(assets / name))
+                throw std::runtime_error("Missing asset: " + (assets / name).u8string());
+        }
+        ReadSetting(assets / "config.json");
+    } catch (const std::exception& error) {
+        std::cerr << error.what() << std::endl;
+        return;
+    }
     SetMXY();
 
     window = InitGLFW();
@@ -239,7 +263,7 @@ void InitialSetting(){
 
     flockStateBuffer.init(eset.BIRD_NUM);
 
-    renderer.initShader("./shader/boids.vs", "./shader/boids.fs");
+    renderer.initShader(assets / "shader/boids.vs", assets / "shader/boids.fs");
     renderer.initBuffers();
     renderer.shader.setMat4("projection", projection);
     renderer.shader.setMat4("view", view);

@@ -4,6 +4,7 @@
 #include <GLFW/glfw3.h>
 #include <glm/gtc/type_ptr.hpp>
 #include <string>
+#include <filesystem>
 #include <fstream>
 #include <sstream>
 #include <iostream>
@@ -15,7 +16,7 @@ public:
     Shader(){
         ID = 0;
     }
-    Shader(const char* vertexPath, const char* fragmentPath){
+    Shader(const std::filesystem::path& vertexPath, const std::filesystem::path& fragmentPath){
         // 1. retrieve the vertex/fragment source code from filePath
         std::string vertexCode;
         std::string fragmentCode;

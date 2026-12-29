@@ -61,3 +61,7 @@ if(MINGW AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
         install(FILES "${toolchain_bin}/${dll}" DESTINATION .)
     endforeach()
 endif()
+
+install(TARGETS Boid RUNTIME DESTINATION .)
+install(FILES bin/config.json DESTINATION .)
+install(FILES shader/boids.vs shader/boids.fs DESTINATION shader)

@@ -3,7 +3,7 @@
 #include <iterator>
 #include "info.h"
 
-void Renderer::initShader(const char* vertexPath, const char* fragmentPath){
+void Renderer::initShader(const std::filesystem::path& vertexPath, const std::filesystem::path& fragmentPath){
     shader = Shader(vertexPath, fragmentPath);
     shader.use();
 }
@@ -122,6 +122,7 @@ bool Renderer::drawFrame(){
 }
 
 Renderer::~Renderer(){
+    if (!shader.ID) return;
     glDeleteVertexArrays(2, VAO);
     glDeleteBuffers(1, &shapeVBO);
     glDeleteBuffers(1, &shapeEBO);

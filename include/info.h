@@ -56,7 +56,6 @@ struct BirdSetting{
     BirdSetting() = default;
 };
 
-void ReadSetting();
 inline void SetMXY();
 void InitialSetting();
 static void glfw_error_callback(int error, const char* description);

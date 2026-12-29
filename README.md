@@ -15,7 +15,7 @@ cmake -S . -B build/review -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILE
 if ($LASTEXITCODE -eq 0) { cmake --build build/review --target Boid --parallel 4 }
 ```
 
-构建时会自动复制 `config.json` 和 `shader/` 到构建目录。程序从工作目录加载它们。修改仓库中的配置或着色器后重新构建即可。
+构建时会自动复制 `config.json` 和 `shader/` 到构建目录。程序从可执行文件所在目录加载它们，可从任意工作目录启动。用 `cmake --install build/review --prefix build/Boids-Windows-x64` 打包，Linux 相应替换为 `build/linux` 和 `build/Boids-Linux-x64`。修改仓库中的配置或着色器后重新构建即可。
 
 ```powershell
 Push-Location build/review

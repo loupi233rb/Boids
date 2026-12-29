@@ -29,7 +29,7 @@ private:
 public:
     Shader shader;
     ~Renderer();
-    void initShader(const char* vertexPath, const char* fragmentPath);
+    void initShader(const std::filesystem::path& vertexPath, const std::filesystem::path& fragmentPath);
     void initBuffers();
     void updateInstances();
     void bindDoubleBufferVBO(GLuint vao, GLuint shapeVBO, GLuint shapeEBO, GLuint instanceVBO);
