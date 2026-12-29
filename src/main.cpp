@@ -46,6 +46,8 @@ int main()
     {
         processInput(window);
         glfwWaitEventsTimeout(0.01);
+        publishInput();
+        BoidDebugWindow::update();
     }
     
     RUNNING[0] = false;

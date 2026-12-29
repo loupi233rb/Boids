@@ -22,7 +22,7 @@ vector2 bird::getPos() const{return position;}
 
 vector2 bird::getV() const {return velocity;}
 
-void bird::update(CellGrid &cellgrid){
+void bird::update(CellGrid &cellgrid, const std::optional<vector2>& target){
 
     std::vector<bird*> sep_bird = cellgrid.getNeibors(this, "separation");
     std::vector<bird*> ali_bird = cellgrid.getNeibors(this, "alignment");
@@ -31,7 +31,7 @@ void bird::update(CellGrid &cellgrid){
     vector2 s = Rule::Separation(this, sep_bird) * bset.s_w;
     vector2 a = Rule::Alignment(this, ali_bird) * bset.a_w;
     vector2 c = Rule::Cohesion(this, coh_bird) * bset.c_w;
-    vector2 chase = Rule::ChaseMouse(this);
+    vector2 chase = Rule::ChaseMouse(this, target);
     vector2 avoidance = Rule::AvoidBoundary(this);
 
     if(avoidance.length()!=0){
@@ -152,23 +152,19 @@ namespace Rule
         return ali_vector - self->getV() * bset.a_w;
     };
 
-    // 鼠标位置换为glm::vec2
-    vector2 ChaseMouse(bird* self){
-        if(mouse.isRButtonDown()){
-            glm::vec2 wp = camera.screen2world(mousePosition.x, mousePosition.y);
-            eset.MOUSE_POSITION.x = wp.x;
-            eset.MOUSE_POSITION.y = wp.y; 
-            double d = pow(self->getPos().distanceToSq(vector2(eset.MOUSE_POSITION.x, eset.MOUSE_POSITION.y)), 2);
+    vector2 ChaseMouse(bird* self, const std::optional<vector2>& target){
+        if(target){
+            double d = pow(self->getPos().distanceToSq(*target), 2);
             if(d > 1.5*bset.mouse_r){
-                return vector2(eset.MOUSE_POSITION.x, eset.MOUSE_POSITION.y) - self->getPos();
+                return *target - self->getPos();
             }
             else if(d <= 1.5 * bset.mouse_r && d >= 0.5 * bset.mouse_r){
-                vector2 chase = vector2(eset.MOUSE_POSITION.x, eset.MOUSE_POSITION.y) - self->getPos();
+                vector2 chase = *target - self->getPos();
                 chase.rotate(M_PI_2);
                 return chase;
             }
             else{
-                return (self->getPos() - vector2(eset.MOUSE_POSITION.x, eset.MOUSE_POSITION.y)).normalize() * Birdmath::SIP(bset.mouse_r, d);
+                return (self->getPos() - *target).normalize() * Birdmath::SIP(bset.mouse_r, d);
             }
         }
         else{

@@ -2,6 +2,7 @@
 
 void Mouse::scroll_callback(GLFWwindow* window, double xoffset, double yoffset){
     (void)xoffset;
+    if (windowWidth <= 0 || windowHeight <= 0 || ImGui::GetIO().WantCaptureMouse) return;
     double mx, my;
     glfwGetCursorPos(window, &mx, &my);
     glm::vec2 worldBefore = camera.screen2world((float)mx, (float)my);
@@ -16,7 +17,7 @@ void Mouse::scroll_callback(GLFWwindow* window, double xoffset, double yoffset){
 
 void Mouse::mouse_move_callback(GLFWwindow* window, double xpos, double ypos){
     mousePosition = glm::vec2((float)xpos, (float)ypos);
-    if(!camera.dragging) return;
+    if(!camera.dragging || windowWidth <= 0 || windowHeight <= 0) return;
     double dx = xpos - camera.lastX;
     double dy = -ypos + camera.lastY;
     camera.lastX = xpos;
@@ -29,7 +30,7 @@ void Mouse::mouse_move_callback(GLFWwindow* window, double xpos, double ypos){
 void Mouse::mouse_button_callback(GLFWwindow* window, int button, int action, int mods){
     (void)mods;
     ImGuiIO& io = ImGui::GetIO();
-    if(io.WantCaptureMouse){
+    if(action == GLFW_PRESS && io.WantCaptureMouse){
         camera.dragging = false;
         return;
     }
@@ -47,6 +48,9 @@ void Mouse::mouse_button_callback(GLFWwindow* window, int button, int action, in
     }
     else if(button == GLFW_MOUSE_BUTTON_RIGHT){
         if(action == GLFW_PRESS){
+            double x, y;
+            glfwGetCursorPos(window, &x, &y);
+            mousePosition = glm::vec2(x, y);
             RBUTTON_DOWN = true;
         }else if(action == GLFW_RELEASE){
             RBUTTON_DOWN = false;

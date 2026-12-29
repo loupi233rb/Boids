@@ -82,15 +82,16 @@ void Renderer::updateInstances(){
 
 void Renderer::render(GLFWwindow *window){
     if(instances.size() == 0) return;
-    int frameW, frameH;
-    glfwGetFramebufferSize(window, &frameW, &frameH);
+    auto frameCamera = readInput().camera;
+    const int frameW = frameCamera._camera_screenWidth;
+    const int frameH = frameCamera._camera_screenHeight;
     if(frameW <=0 || frameH <=0) return;
     glViewport(0,0,frameW,frameH);
     glClearColor(0.6f, 0.6f, 0.6f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     shader.use();
-    view = camera.getViewMatrix();
-    projection = camera.getProjectionMatrix();
+    view = frameCamera.getViewMatrix();
+    projection = frameCamera.getProjectionMatrix();
     shader.setMat4("view", view);
     shader.setMat4("projection", projection);
     // 本帧上传和绘制使用同一组实例数据，下一帧再轮换缓冲区。
@@ -102,13 +103,7 @@ void Renderer::render(GLFWwindow *window){
     glBindVertexArray(0);
     bufferIndex = 1 - bufferIndex;
 
-    // 调试窗口
-    ImGui_ImplOpenGL3_NewFrame();
-    ImGui_ImplGlfw_NewFrame();
-    ImGui::NewFrame();
-    BoidDebugWindow::render();
-    ImGui::Render();
-    ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+    BoidDebugWindow::draw(Rfrc.getFps());
 
     glfwSwapBuffers(window);
 }
@@ -122,18 +117,36 @@ Renderer::~Renderer(){
 }
 
 namespace BoidDebugWindow{
-    void render(){
+    namespace {
+        std::mutex drawMutex;
+        ImDrawData* drawData = nullptr;
+        double renderFps = 0;
+    }
+
+    // 事件回调和新帧构建均在主线程，绘制期间不重用 ImGui 的顶点数据。
+    void update(){
+        std::lock_guard<std::mutex> lock(drawMutex);
+        ImGui_ImplGlfw_NewFrame();
+        ImGui::NewFrame();
         ImGui::Begin("Boid Debug Window");
 
         ImGui::Text("PosNow: %.1f, %.1f", camera.lastX, camera.lastY);
         ImGui::Text("Zoom: %.2f", camera.zoom);
         ImGui::Text("Window Size : %d x %d", windowWidth, windowHeight);
-        ImGui::Text("Render Fps: %.2f", Rfrc.getFps());
+        ImGui::Text("Render Fps: %.2f", renderFps);
         const auto logic = Lfrc.getRates();
         const auto ai = Afrc.getRates();
         ImGui::Text("Logic: %.2f steps/s, %.0f polls/s", logic.stepsPerSecond, logic.pollsPerSecond);
         ImGui::Text("AI: %.2f steps/s, %.0f polls/s", ai.stepsPerSecond, ai.pollsPerSecond);
 
         ImGui::End();
+        ImGui::Render();
+        drawData = ImGui::GetDrawData();
+    }
+
+    void draw(double fps){
+        std::lock_guard<std::mutex> lock(drawMutex);
+        renderFps = fps;
+        if (drawData) ImGui_ImplOpenGL3_RenderDrawData(drawData);
     }
 }

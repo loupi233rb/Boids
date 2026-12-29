@@ -35,5 +35,6 @@ public:
 };
 
 namespace BoidDebugWindow{
-    void render();
+    void update();
+    void draw(double fps);
 }

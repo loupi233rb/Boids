@@ -10,6 +10,7 @@
 #include <random>
 #include <chrono>
 #include <mutex>
+#include <optional>
 
 
 class bird;
@@ -107,7 +108,7 @@ public:
     ~bird();
     vector2 getPos() const;
     vector2 getV() const;
-    void update(CellGrid &cellgrid);
+    void update(CellGrid &cellgrid, const std::optional<vector2>& target);
     void tick_v2_0();
     void RefreshColor(double max);
 };
@@ -122,7 +123,7 @@ namespace Rule
     vector2 Separation(bird* self, const std::vector<bird*> &boids);
     vector2 Cohesion(bird* self, const std::vector<bird*> &boids);
     vector2 Alignment(bird* self, const std::vector<bird*> &boids);
-    vector2 ChaseMouse(bird* self);
+    vector2 ChaseMouse(bird* self, const std::optional<vector2>& target);
     vector2 AvoidBoundary(bird* self);
 }
 

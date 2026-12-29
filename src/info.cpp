@@ -21,7 +21,6 @@ GLFWwindow* window;
 int windowWidth;
 int windowHeight;
 glm::vec2 mousePosition = glm::vec2(0.0f, 0.0f);
-glm::vec2 lastMousePosition = glm::vec2(0.0f, 0.0f);
 glm::mat4 view;
 glm::mat4 projection;
 FrameRateController Rfrc;
@@ -29,6 +28,25 @@ GTimer Lfrc;
 GTimer Afrc;
 CellGrid cellgrid;
 Camera2D camera;
+
+namespace {
+    std::mutex inputMutex;
+    InputSnapshot input;
+}
+
+// GLFW 回调只改主线程的状态。每批事件结束后一次性发布相机和世界坐标目标。
+void publishInput(){
+    InputSnapshot next{camera, std::nullopt};
+    if (mouse.isRButtonDown() && windowWidth > 0 && windowHeight > 0)
+        next.target = camera.screen2world(mousePosition.x, mousePosition.y);
+    std::lock_guard<std::mutex> lock(inputMutex);
+    input = next;
+}
+
+InputSnapshot readInput(){
+    std::lock_guard<std::mutex> lock(inputMutex);
+    return input;
+}
 
 // 读取配置文件
 void ReadSetting(){
@@ -110,6 +128,7 @@ void framebuffer_size_callback(GLFWwindow* window, int width, int height)
     windowHeight = height;
     camera._camera_screenWidth = width;
     camera._camera_screenHeight = height;
+    if (width <= 0 || height <= 0) camera.dragging = false;
 }
 
 GLFWwindow *InitGLFW(){
@@ -160,6 +179,7 @@ GLFWwindow *InitGLFW(){
     ImGui::CreateContext();
     ImGui_ImplGlfw_InitForOpenGL(window, true);
     ImGui_ImplOpenGL3_Init("#version 330");
+    ImGui_ImplOpenGL3_NewFrame();
 
     return window;
 }
@@ -175,8 +195,7 @@ void InitialSetting(){
 
     int frameW, frameH;
     glfwGetFramebufferSize(window, &frameW, &frameH);
-    camera._camera_screenWidth = frameW;
-    camera._camera_screenHeight = frameH;
+    framebuffer_size_callback(window, frameW, frameH);
 
     {
         camera.zoom = 1.0f;
@@ -191,6 +210,7 @@ void InitialSetting(){
         camera.center = glm::vec2(eset.MX / 2.0f, eset.MY / 2.0f);
     }
 
+    publishInput();
     view = camera.getViewMatrix();
     projection = camera.getProjectionMatrix();
 

@@ -39,9 +39,10 @@ void ai_tick()
 {
     Afrc.init();
     Afrc.addTask([](){
+        const auto target = readInput().target;
         std::lock_guard<std::mutex> lock(flockMutex);
         cellgrid.refresh();
-        for(bird* i:birds){i->update(cellgrid);}
+        for(bird* i:birds){i->update(cellgrid, target);}
     });
     std::cout<<"AI thread started.\n";
     while(RUNNING[2]){

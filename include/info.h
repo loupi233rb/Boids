@@ -34,7 +34,6 @@ struct EnvSetting{
     double RENDER_FPS_UPDATE_SPEED = 0.2;
     int BIRD_NUM = 800;
     bool IS_LEFTBUTTON_DOWN = 0;
-    glm::vec2 MOUSE_POSITION = glm::vec2(0.0f, 0.0f);
     EnvSetting() = default;
 };
 
@@ -92,5 +91,11 @@ extern glm::mat4 projection;
 extern CellGrid cellgrid;
 
 extern glm::vec2 mousePosition;
-extern glm::vec2 lastMousePosition;
 extern Camera2D camera;
+
+struct InputSnapshot {
+    Camera2D camera;
+    std::optional<vector2> target;
+};
+void publishInput();
+InputSnapshot readInput();
