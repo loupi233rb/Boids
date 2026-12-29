@@ -4,7 +4,7 @@
 
 ## 在 Windows 上运行
 
-需要 CMake、Ninja、MSYS2 UCRT64 的 GCC 和支持 OpenGL 3.3 Core 的显卡驱动。先确认本地有 `external/glfw-3.4/bin/libglfw3.a` 和 `test/CMakeLists.txt`。这两个文件受忽略规则影响，全新检出可能缺失。
+需要 CMake、Ninja、MSYS2 UCRT64 的 GCC 和支持 OpenGL 3.3 Core 的显卡驱动。Windows 优先使用本地 `external/glfw-3.4/bin/libglfw3.a`，其次查找已安装的 GLFW 3.4。两者都缺失时，CMake 会从官方仓库下载 3.4 源码，验证 SHA-256 后编译。离线时可在配置命令中追加 `-DFETCHCONTENT_SOURCE_DIR_GLFW=D:/deps/glfw-3.4`，指向已解压的 GLFW 源码根目录。旧的本地 `test/CMakeLists.txt` 是可选项，无须手动创建。
 
 在仓库根目录打开 PowerShell。把第一行改为本机含有 `gcc.exe` 和 `g++.exe` 的 UCRT64 目录。若 Scoop 更新后 `current` 中没有编译器，可改用仍装有 GCC 的版本目录。更换编译器时请换一个构建目录，避免复用旧的 CMake 缓存。
 
@@ -15,16 +15,11 @@ cmake -S . -B build/review -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILE
 if ($LASTEXITCODE -eq 0) { cmake --build build/review --target Boid --parallel 4 }
 ```
 
-程序按工作目录加载资源。下面将配置和着色器复制到构建目录，兼容 `../shader` 和 `./shader` 两种相对路径。修改资源后重新执行此段。
+构建时会自动复制 `config.json` 和 `shader/` 到构建目录。程序从工作目录加载它们。修改仓库中的配置或着色器后重新构建即可。
 
 ```powershell
-$run = "build/review/run"
-New-Item -ItemType Directory -Force $run | Out-Null
-Copy-Item bin/config.json $run -Force
-Copy-Item shader build/review -Recurse -Force
-Copy-Item shader $run -Recurse -Force
-Push-Location $run
-try { ../Boid.exe } finally { Pop-Location }
+Push-Location build/review
+try { ./Boid.exe } finally { Pop-Location }
 ```
 
 ## 配置和线程
