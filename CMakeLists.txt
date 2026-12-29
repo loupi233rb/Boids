@@ -52,3 +52,12 @@ configure_file(bin/config.json config.json COPYONLY)
 foreach(shader boids.vs boids.fs)
     configure_file(shader/${shader} shader/${shader} COPYONLY)
 endforeach()
+
+# Use the compiler's own runtime, never a same-named DLL from PATH.
+if(MINGW AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    get_filename_component(toolchain_bin "${CMAKE_CXX_COMPILER}" DIRECTORY)
+    foreach(dll libgcc_s_seh-1.dll libstdc++-6.dll libwinpthread-1.dll)
+        configure_file("${toolchain_bin}/${dll}" "${dll}" COPYONLY)
+        install(FILES "${toolchain_bin}/${dll}" DESTINATION .)
+    endforeach()
+endif()
