@@ -219,7 +219,7 @@ void InitialSetting(){
 
     flockStateBuffer.init(eset.BIRD_NUM);
 
-    renderer.initShader("./../shader/boids.vs", "./../shader/boids.fs");
+    renderer.initShader("./shader/boids.vs", "./shader/boids.fs");
     renderer.initBuffers();
     renderer.shader.setMat4("projection", projection);
     renderer.shader.setMat4("view", view);
