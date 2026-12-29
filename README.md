@@ -80,3 +80,7 @@ try { ./BoidMotion.exe } finally { Pop-Location }
 | 240 | 239.90 | 4.167 ms | 0.40 | 600 / 150 |
 
 以上间隔在渲染线程限帧结束时采集，不代表显示器实际呈现间隔。另用固定位置的单鸟交替绘制红色和黑色，连续 60 帧读取中心像素，全部与当帧颜色一致。高帧率下的可见残影仍需在显示器上复核。
+
+## 构建预设
+
+CMake 3.21 及以上可在设置好编译环境后使用 `cmake --preset windows` 和 `cmake --build --preset windows`，产物位于 `build/release`。Linux 将预设名换为 `linux`，产物位于 `build/linux`。两种预设都构建主程序和运动测试。GitHub Actions 在推送和拉取请求时构建两端，在 Linux 上用 Xvfb 检查绘制。

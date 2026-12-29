@@ -1,0 +1,38 @@
+name: Build
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          install: mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja
+      - shell: msys2 {0}
+        run: |
+          cmake --preset windows
+          cmake --build --preset windows
+          cmake --install build/release --prefix build/Boids-Windows-x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Boids-Windows-x64
+          path: build/Boids-Windows-x64
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y xorg-dev libgl-dev xvfb xauth libgl1-mesa-dri
+          cmake --preset linux
+          cmake --build --preset linux
+          xvfb-run -a build/linux/BoidMotion --quick
+          cmake --install build/linux --prefix build/Boids-Linux-x64
+          tar -C build -czf Boids-Linux-x64.tar.gz Boids-Linux-x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Boids-Linux-x64
+          path: Boids-Linux-x64.tar.gz
