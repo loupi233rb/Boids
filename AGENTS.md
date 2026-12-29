@@ -9,7 +9,9 @@
 在仓库根目录用 PowerShell 执行。使用本机 MSYS2 UCRT64 的 GCC、CMake 和 Ninja，构建 Release 的 `Boid` 目标。旧 `build/CMakeCache.txt` 指向迁移前的源码目录，使用独立子目录保留原缓存。
 
 ```powershell
-$env:Path = "F:\Scoop\apps\msys2\current\ucrt64\bin;$env:Path"
+$ucrt = "F:\Scoop\apps\msys2\current\ucrt64\bin"
+if (!(Test-Path "$ucrt\gcc.exe")) { $ucrt = "F:\Scoop\apps\msys2\2026-11-20\ucrt64\bin" }
+$env:Path = "$ucrt;$env:Path"
 cmake -S . -B build/release -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ -DCMAKE_CXX_STANDARD=17
 if ($LASTEXITCODE -eq 0) { cmake --build build/release --target Boid --parallel 4 }
 ```
