@@ -22,6 +22,19 @@ Push-Location build/review
 try { ./Boid.exe } finally { Pop-Location }
 ```
 
+## 在 Linux 上运行
+
+Ubuntu 24.04 使用 X11 或 XWayland 和 OpenGL 3.3。源码构建 GLFW 时默认关闭原生 Wayland 后端。
+
+```bash
+sudo apt install build-essential cmake xorg-dev libgl-dev
+cmake -S . -B build/linux -DCMAKE_BUILD_TYPE=Release
+cmake --build build/linux --target Boid BoidMotion -j4
+(cd build/linux && ./Boid)
+```
+
+无桌面环境可安装 `xvfb xauth libgl1-mesa-dri`，在构建目录执行 `xvfb-run -a ./BoidMotion --quick`。窄窗口会自动缩小测试视野中的鸟群以容纳两条轨迹。虚拟显示下的帧率不能代表实体显示器。
+
 ## 配置和线程
 
 默认值见 [bin/config.json](bin/config.json)。主线程处理窗口事件、生成 ImGui 界面，并发布包含相机、视口和右键目标的输入快照。其余三个线程按下表运行。

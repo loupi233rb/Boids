@@ -31,7 +31,7 @@ struct Sequence {
 // 只在预热时读回像素，避免同步读回干扰帧间隔统计。
 bool checkRow(const Camera2D& cam, glm::vec2 pos, bool upper) {
     const int w = cam._camera_screenWidth, h = cam._camera_screenHeight;
-    const float scale = h / (2 * cam.baseHalfHeight);
+    const float scale = h * cam.zoom / (2 * cam.baseHalfHeight);
     const int cx = int(w/2.f + (pos.x - cam.center.x)*scale);
     const int cy = int(h/2.f + (pos.y - cam.center.y)*scale);
     if (cx < 0 || cx >= w || cy < 0 || cy >= h) return false;
@@ -103,6 +103,9 @@ bool run(const Sequence& seq, int fps, int vsync, int seconds) {
 int main(int argc, char** argv) {
     InitialSetting();
     if (!window || eset.LOGIC_FPS != 20 || eset.BIRD_NUM != 50) return 1;
+    // Xvfb 下没有窗口管理器，初始窗口可能比轨迹窄。保持整条轨迹可见。
+    camera.zoom = std::min(1.f, windowWidth * camera.baseHalfHeight / (32.f * windowHeight));
+    publishInput();
     const auto mode = glfwGetVideoMode(glfwGetPrimaryMonitor());
     std::printf("Primary %d Hz, framebuffer %dx%d, zoom %.2f\n",
                 mode->refreshRate, windowWidth, windowHeight, camera.zoom);
