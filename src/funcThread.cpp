@@ -3,6 +3,12 @@
 #include <glad/gl.h>
 #include <GLFW/glfw3.h>
 #include <glm/glm.hpp>
+#include <mutex>
+
+namespace {
+// 逻辑和 AI 共用实时鸟群。渲染只读快照，不需要这把锁。
+std::mutex flockMutex;
+}
 
 void render_tick()
 {
@@ -20,6 +26,7 @@ void tick()
 {
     Lfrc.init();
     Lfrc.addTask([](){
+        std::lock_guard<std::mutex> lock(flockMutex);
         for(bird*i:birds) {i->tick_v2_0();}
         flockStateBuffer.capture(birds);
     });
@@ -32,9 +39,8 @@ void ai_tick()
 {
     Afrc.init();
     Afrc.addTask([](){
+        std::lock_guard<std::mutex> lock(flockMutex);
         cellgrid.refresh();
-    });
-    Afrc.addTask([](){
         for(bird* i:birds){i->update(cellgrid);}
     });
     std::cout<<"AI thread started.\n";
