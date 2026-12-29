@@ -9,7 +9,11 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <vector>
 
-class birdInstance;
+struct birdInstance {
+    glm::vec4 color;
+    glm::mat4 model;
+    glm::vec2 wingSpan;
+};
 
 class Renderer {
 private:
@@ -19,6 +23,8 @@ private:
     int bufferIndex = 0;
     std::vector<birdInstance> instances;
     std::vector<float> displayedAngles;
+    std::vector<float> bankAngles;
+    const std::chrono::steady_clock::time_point flightStart = std::chrono::steady_clock::now();
     std::chrono::steady_clock::time_point lastUpdate{};
     FlockSnapshot snapshot;
 public:

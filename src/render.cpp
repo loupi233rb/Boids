@@ -27,6 +27,9 @@ inline void Renderer::bindDoubleBufferVBO(GLuint vao, GLuint shapevbo, GLuint sh
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, shapeebo);
     // Instance attributes
     glBindBuffer(GL_ARRAY_BUFFER, instancevbo);
+    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, sizeof(birdInstance), (void*)offsetof(birdInstance, wingSpan));
+    glEnableVertexAttribArray(1);
+    glVertexAttribDivisor(1, 1);
     glVertexAttribPointer(2, 4, GL_FLOAT, GL_FALSE, sizeof(birdInstance), (void*)offsetof(birdInstance, color));
     glEnableVertexAttribArray(2);
     glVertexAttribDivisor(2, 1);
@@ -71,6 +74,9 @@ void Renderer::updateInstances(){
     const float maxTurn = glm::radians(900.0f) * frameSeconds;
     lastUpdate = now;
     displayedAngles.resize(snapshot.cur.size());
+    bankAngles.resize(snapshot.cur.size());
+    const double seconds = std::chrono::duration<double>(now-flightStart).count();
+    const float response = 1.f - std::exp(-frameSeconds / 0.12f);
     instances.resize(snapshot.cur.size());
     for(size_t i=0;i<instances.size();i++){
         const auto& prev = snapshot.prev[i];
@@ -79,10 +85,16 @@ void Renderer::updateInstances(){
         float theta = std::atan2(cur.velocity.y, cur.velocity.x);
         float prevTheta = std::atan2(prev.velocity.y, prev.velocity.x);
         theta = lerpAngle(prevTheta, theta, t);
-        if (continuous) {
+        if (continuous && frameSeconds > 0.f) {
             const float angle = displayedAngles[i];
-            theta = angle + std::clamp(wrapPi(theta - angle), -maxTurn, maxTurn);
+            const float turn = std::clamp(wrapPi(theta - angle), -maxTurn, maxTurn);
+            theta = angle + turn;
+            const float targetBank = std::clamp(turn / frameSeconds * 0.08f, -0.4f, 0.4f);
+            bankAngles[i] += (targetBank - bankAngles[i]) * response;
+        } else {
+            bankAngles[i] = 0.f;
         }
+        instances[i].wingSpan = wingProjection(i, seconds, bankAngles[i]);
         displayedAngles[i] = wrapPi(theta);
         glm::vec2 interpPos = prev.position * (1.0f - t) + cur.position * t;
         model = glm::translate(model, glm::vec3(interpPos.x, interpPos.y, 0.0f));

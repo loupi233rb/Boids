@@ -114,11 +114,6 @@ public:
     void RefreshColor(double max);
 };
 
-struct birdInstance{
-    glm::vec4 color;
-    glm::mat4 model;
-};
-
 struct NeighborBatch {
     using Iterator = std::vector<bird*>::const_iterator;
     Iterator first, last;

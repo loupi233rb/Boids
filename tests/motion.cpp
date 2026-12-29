@@ -1,4 +1,6 @@
 #include "info.h"
+#include "shape.h"
+#include <thread>
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
@@ -42,6 +44,44 @@ bool checkRow(const Camera2D& cam, glm::vec2 pos, bool upper) {
     for (int x = 0; x < w; ++x)
         if (std::abs(x-cx) > 11.2f*scale+2 && std::abs(row[4*x]-153) > 2) return false;
     return true;
+}
+
+// Read the silhouette before the timed runs. A stationary body must keep its
+// length while both wings change their projected span.
+bool checkWings() {
+    const auto left = wingProjection(0, 0.16, 0.4f);
+    const auto right = wingProjection(0, 0.16, -0.4f);
+    if (left.x >= left.y || left.x != right.y || left.y != right.x) return false;
+    bird probe(3, {1,0}, camera.center);
+    probe.color = {0,0,1};
+    flockStateBuffer.init(1);
+    flockStateBuffer.capture({&probe});
+    const float scale = windowHeight * camera.zoom / (2 * camera.baseHalfHeight);
+    const int side = int(22*scale);
+    if (side <= 0 || side > std::min(windowWidth, windowHeight)) return false;
+    std::vector<unsigned char> pixels(4*side*side);
+    int minSpan = side, maxSpan = 0;
+    for (int frame=0; frame<20; ++frame) {
+        glfwPollEvents();
+        if (glfwWindowShouldClose(window)) return false;
+        renderer.updateInstances();
+        if (!renderer.drawFrame()) return false;
+        glReadPixels((windowWidth-side)/2, (windowHeight-side)/2, side, side,
+                     GL_RGBA, GL_UNSIGNED_BYTE, pixels.data());
+        int lo=side, hi=-1, front=-1;
+        for (int y=0; y<side; ++y) for (int x=0; x<side; ++x) {
+            if (pixels[4*(y*side+x)] > 75) continue;
+            lo = std::min(lo,y);
+            hi = std::max(hi,y);
+            front = std::max(front,x);
+        }
+        if (std::abs(front-side/2-10*scale)>4) return false;
+        minSpan = std::min(minSpan,hi-lo+1);
+        maxSpan = std::max(maxSpan,hi-lo+1);
+        std::this_thread::sleep_for(std::chrono::milliseconds(37));
+    }
+    std::printf("Wing span %.2f..%.2f world units\n", minSpan/scale, maxSpan/scale);
+    return maxSpan-minSpan > 0.65f*scale && maxSpan <= 20*scale+2;
 }
 
 bool run(const Sequence& seq, int fps, int vsync, int seconds) {
@@ -111,7 +151,7 @@ int main(int argc, char** argv) {
                 mode->refreshRate, windowWidth, windowHeight, camera.zoom);
     const Sequence seq;
     const int seconds = argc == 2 && std::string(argv[1]) == "--quick" ? 3 : 35;
-    bool ok = true;
+    bool ok = checkWings();
     for (int sync : {0,1}) {
         for (int fps : {120,240}) {
             if (!run(seq, fps, sync, seconds)) ok = false;
