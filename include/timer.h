@@ -2,6 +2,8 @@
 
 #include <chrono>
 #include <functional>
+#include <mutex>
+#include <vector>
 
 #if defined(WIN32)
 #include <windows.h>
@@ -48,6 +50,11 @@ public:
 
 class GTimer
 {
+public:
+	struct Rates {
+		double pollsPerSecond = 0;
+		double stepsPerSecond = 0;
+	};
 private:
 	using clock = std::chrono::steady_clock;
 	using duration = std::chrono::duration<double, std::ratio<1>>;
@@ -56,8 +63,8 @@ private:
 	duration accumulator;
 	duration deltaTime;
 	duration fpsRefreshGap;
-	double totalRate;
-	double stepRate;
+	mutable std::mutex ratesMutex;
+	Rates rates;
 	int totalCount;
 	int stepCount;
 	int curStep;
@@ -65,10 +72,10 @@ private:
 	std::vector<std::function<void()>> tasks;
 public:
 	GTimer(double rate = 20, int maxstep = 5, double fpsRfGap = 0.5);
+	void configure(double rate, int maxstep, double fpsRfGap = 0.5);
 	void init();
 	void addTask(const std::function<void()>& task);
 	void step();
 	double getLERP();
-	double getTotalRate() { return totalRate; }
-	double getStepRate() { return stepRate; }
+	Rates getRates() const;
 };

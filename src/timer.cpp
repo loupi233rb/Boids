@@ -93,18 +93,24 @@ double FrameRateController::getLERP(){
 
 
 GTimer::GTimer(double rate, int maxstep, double fpsRfGap){
+	configure(rate, maxstep, fpsRfGap);
+}
+
+void GTimer::configure(double rate, int maxstep, double fpsRfGap){
 	this->deltaTime = duration(1.0 / rate);
 	this->maxStep = maxstep;
-	this->curStep = 0;
-	this->accumulator = duration::zero();
 	this->fpsRefreshGap = duration(fpsRfGap);
-	this->totalCount = 0;
-	this->stepCount = 0;
-	this->totalRate = 0.;
-	this->stepRate = 0.;
+	init();
+}
+
+GTimer::Rates GTimer::getRates() const {
+	std::lock_guard<std::mutex> lock(ratesMutex);
+	return rates;
 }
 
 void GTimer::init(){
+	std::lock_guard<std::mutex> lock(ratesMutex);
+	rates = {};
 	this->startTime = clock::now();
 	this->startCountTime = clock::now();
 	this->accumulator = duration::zero();
@@ -138,8 +144,8 @@ void GTimer::step(){
 	duration endCountTime = clock::now() - this->startCountTime;
 	if(endCountTime > this->fpsRefreshGap
 	   && endCountTime.count() > 0){
-		this->totalRate = this->totalCount / endCountTime.count();
-		this->stepRate = this->stepCount / endCountTime.count();
+		std::lock_guard<std::mutex> lock(ratesMutex);
+		rates = {totalCount / endCountTime.count(), stepCount / endCountTime.count()};
 		this->stepCount = 0;
 		this->totalCount = 0;
 		this->startCountTime = clock::now();

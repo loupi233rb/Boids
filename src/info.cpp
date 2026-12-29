@@ -194,9 +194,9 @@ void InitialSetting(){
     view = camera.getViewMatrix();
     projection = camera.getProjectionMatrix();
 
-    Lfrc = GTimer(eset.LOGIC_FPS, 0);
+    Lfrc.configure(eset.LOGIC_FPS, 0, eset.LOGIC_FPS_UPDATE_SPEED);
     Rfrc = FrameRateController(eset.RENDER_FPS, 0.1);
-    Afrc = GTimer(eset.AI_FPS, 0);
+    Afrc.configure(eset.AI_FPS, 0);
 
     cellgrid.Initialize();
 

@@ -129,10 +129,10 @@ namespace BoidDebugWindow{
         ImGui::Text("Zoom: %.2f", camera.zoom);
         ImGui::Text("Window Size : %d x %d", windowWidth, windowHeight);
         ImGui::Text("Render Fps: %.2f", Rfrc.getFps());
-        ImGui::Text("Logic Fps: %.2f", Lfrc.getStepRate());
-        ImGui::Text("AI Fps: %.2f", Afrc.getStepRate());
-
-        ImGui::Text("State Refresh Rate: %.2f", Lfrc.getTotalRate());
+        const auto logic = Lfrc.getRates();
+        const auto ai = Afrc.getRates();
+        ImGui::Text("Logic: %.2f steps/s, %.0f polls/s", logic.stepsPerSecond, logic.pollsPerSecond);
+        ImGui::Text("AI: %.2f steps/s, %.0f polls/s", ai.stepsPerSecond, ai.pollsPerSecond);
 
         ImGui::End();
     }
