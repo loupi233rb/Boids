@@ -153,23 +153,13 @@ namespace Rule
     };
 
     vector2 ChaseMouse(bird* self, const std::optional<vector2>& target){
-        if(target){
-            double d = pow(self->getPos().distanceToSq(*target), 2);
-            if(d > 1.5*bset.mouse_r){
-                return *target - self->getPos();
-            }
-            else if(d <= 1.5 * bset.mouse_r && d >= 0.5 * bset.mouse_r){
-                vector2 chase = *target - self->getPos();
-                chase.rotate(M_PI_2);
-                return chase;
-            }
-            else{
-                return (self->getPos() - *target).normalize() * Birdmath::SIP(bset.mouse_r, d);
-            }
-        }
-        else{
-            return vector2(0.,0.);
-        }
+        if (!target) return {};
+        vector2 offset = *target - self->getPos();
+        // 鼠标半径、距离和近区衰减均使用世界坐标的线性单位。
+        const float distance = offset.length();
+        if (distance > 1.5f * bset.mouse_r) return offset;
+        if (distance >= 0.5f * bset.mouse_r) return offset.rotate(M_PI_2);
+        return offset.normalize() * -Birdmath::SIP(bset.mouse_r, distance);
     };
 
     vector2 AvoidBoundary(bird* self){
