@@ -60,8 +60,15 @@ inline float lerpAngle(float a, float b, float t){
 
 void Renderer::updateInstances(){
     if (!flockStateBuffer.read(snapshot)) return;
-    const auto elapsed = std::chrono::steady_clock::now() - snapshot.capTime;
+    const auto now = std::chrono::steady_clock::now();
+    const auto elapsed = now - snapshot.capTime;
     const float t = std::clamp(float(std::chrono::duration<double>(elapsed).count() / eset.DT), 0.0f, 1.0f);
+    // 按真实帧间隔限制翼尖转动。首帧、鸟数变化或长时间暂停后直接对齐。
+    const float frameSeconds = std::chrono::duration<float>(now - lastUpdate).count();
+    const bool continuous = displayedAngles.size() == snapshot.cur.size() && frameSeconds < 0.2f;
+    const float maxTurn = glm::radians(900.0f) * frameSeconds;
+    lastUpdate = now;
+    displayedAngles.resize(snapshot.cur.size());
     instances.resize(snapshot.cur.size());
     for(size_t i=0;i<instances.size();i++){
         const auto& prev = snapshot.prev[i];
@@ -70,6 +77,11 @@ void Renderer::updateInstances(){
         float theta = std::atan2(cur.velocity.y, cur.velocity.x);
         float prevTheta = std::atan2(prev.velocity.y, prev.velocity.x);
         theta = lerpAngle(prevTheta, theta, t);
+        if (continuous) {
+            const float angle = displayedAngles[i];
+            theta = angle + std::clamp(wrapPi(theta - angle), -maxTurn, maxTurn);
+        }
+        displayedAngles[i] = wrapPi(theta);
         glm::vec2 interpPos = prev.position * (1.0f - t) + cur.position * t;
         model = glm::translate(model, glm::vec3(interpPos.x, interpPos.y, 0.0f));
         model = glm::rotate(model, theta, glm::vec3(0.0f, 0.0f, 1.0f));

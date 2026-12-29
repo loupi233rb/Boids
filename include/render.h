@@ -23,6 +23,8 @@ private:
     GLuint instanceVBO[2];
     int bufferIndex = 0;
     std::vector<birdInstance> instances;
+    std::vector<float> displayedAngles;
+    std::chrono::steady_clock::time_point lastUpdate{};
     FlockSnapshot snapshot;
 public:
     Shader shader;
