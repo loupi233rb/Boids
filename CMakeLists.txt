@@ -11,13 +11,38 @@ set(imgui ./external/imgui)
 file(GLOB SOURCE ${glad}/src/gl.c ${imgui}/src/*.cpp)
 
 add_subdirectory(external/glm)
+# Use the compiler's own runtime, never a same-named DLL from PATH.
+if(MINGW AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    get_filename_component(toolchain_bin "${CMAKE_CXX_COMPILER}" DIRECTORY)
+    foreach(dll libgcc_s_seh-1.dll libstdc++-6.dll libwinpthread-1.dll)
+        configure_file("${toolchain_bin}/${dll}" "${dll}" COPYONLY)
+        install(FILES "${toolchain_bin}/${dll}" DESTINATION .)
+    endforeach()
+endif()
+
+add_library(Simulation STATIC src/bird.cpp)
+target_include_directories(Simulation PUBLIC include)
+target_link_libraries(Simulation PUBLIC glm Threads::Threads)
+include(CTest)
+if(BUILD_TESTING)
+    add_executable(BoidSimulation tests/simulation.cpp)
+    target_link_libraries(BoidSimulation PRIVATE Simulation)
+    add_test(NAME simulation COMMAND BoidSimulation)
+endif()
+
+option(BOIDS_HEADLESS "Build only simulation and tests" OFF)
+if(BOIDS_HEADLESS)
+    return()
+endif()
+
 add_subdirectory(external/stb_image)
-if(WIN32 AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/test/CMakeLists.txt")
+# Local legacy project declares the reserved CTest target "test".
+if(WIN32 AND NOT BUILD_TESTING AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/test/CMakeLists.txt")
     add_subdirectory(test EXCLUDE_FROM_ALL)
 endif()
 
 add_library(BoidCore OBJECT ${SOURCE}
-    src/bird.cpp src/funcThread.cpp src/info.cpp src/key.cpp
+    src/funcThread.cpp src/info.cpp src/key.cpp
     src/mouse.cpp src/render.cpp src/timer.cpp)
 add_executable(Boid src/main.cpp)
 target_link_libraries(Boid PRIVATE BoidCore)
@@ -46,21 +71,12 @@ if(NOT TARGET glfw)
         URL_HASH SHA256=a133ddc3d3c66143eba9035621db8e0bcf34dba1ee9514a9e23e96afd39fd57a)
     FetchContent_MakeAvailable(glfw)
 endif()
-target_link_libraries(BoidCore PUBLIC glm stb_image glfw Threads::Threads ${CMAKE_DL_LIBS})
+target_link_libraries(BoidCore PUBLIC Simulation stb_image glfw Threads::Threads ${CMAKE_DL_LIBS})
 
 configure_file(bin/config.json config.json COPYONLY)
 foreach(shader boids.vs boids.fs)
     configure_file(shader/${shader} shader/${shader} COPYONLY)
 endforeach()
-
-# Use the compiler's own runtime, never a same-named DLL from PATH.
-if(MINGW AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-    get_filename_component(toolchain_bin "${CMAKE_CXX_COMPILER}" DIRECTORY)
-    foreach(dll libgcc_s_seh-1.dll libstdc++-6.dll libwinpthread-1.dll)
-        configure_file("${toolchain_bin}/${dll}" "${dll}" COPYONLY)
-        install(FILES "${toolchain_bin}/${dll}" DESTINATION .)
-    endforeach()
-endif()
 
 install(TARGETS Boid RUNTIME DESTINATION .)
 install(FILES bin/config.json DESTINATION .)

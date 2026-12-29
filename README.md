@@ -4,7 +4,7 @@
 
 ## 在 Windows 上运行
 
-需要 CMake、Ninja、MSYS2 UCRT64 的 GCC 和支持 OpenGL 3.3 Core 的显卡驱动。CMake 优先查找已安装的 GLFW 3.4。缺失时，会从官方仓库下载 3.4 源码，验证 SHA-256 后编译。离线时可在配置命令中追加 `-DFETCHCONTENT_SOURCE_DIR_GLFW=D:/deps/glfw-3.4`，指向已解压的 GLFW 源码根目录。旧的本地 `test/CMakeLists.txt` 是可选项，无须手动创建。
+需要 CMake、Ninja、MSYS2 UCRT64 的 GCC 和支持 OpenGL 3.3 Core 的显卡驱动。CMake 优先查找已安装的 GLFW 3.4。缺失时，会从官方仓库下载 3.4 源码，验证 SHA-256 后编译。离线时可在配置命令中追加 `-DFETCHCONTENT_SOURCE_DIR_GLFW=D:/deps/glfw-3.4`，指向已解压的 GLFW 源码根目录。旧的本地 `test/CMakeLists.txt` 仅在关闭 `BUILD_TESTING` 时加载。
 
 在仓库根目录打开 PowerShell。把第一行改为本机含有 `gcc.exe` 和 `g++.exe` 的 UCRT64 目录。若 Scoop 更新后 `current` 中没有编译器，可改用仍装有 GCC 的版本目录。更换编译器时请换一个构建目录，避免复用旧的 CMake 缓存。
 
@@ -84,3 +84,14 @@ try { ./BoidMotion.exe } finally { Pop-Location }
 ## 构建预设
 
 CMake 3.21 及以上可在设置好编译环境后使用 `cmake --preset windows` 和 `cmake --build --preset windows`，产物位于 `build/release`。Linux 将预设名换为 `linux`，产物位于 `build/linux`。两种预设都构建主程序和运动测试。GitHub Actions 在推送和拉取请求时构建两端，在 Linux 上用 Xvfb 检查绘制。
+
+## 无窗口仿真
+
+```sh
+cmake -S . -B build/headless -DBOIDS_HEADLESS=ON -DCMAKE_BUILD_TYPE=Release
+cmake --build build/headless --parallel 4
+ctest --test-dir build/headless --output-on-failure
+build/headless/BoidSimulation --bench
+```
+
+仿真目标只使用 GLM 和线程库，不需要 OpenGL、GLFW 或显示器。基准按鸟数扩展场地，固定位置和速度，预热 5 轮后报告 50 次网格刷新和 AI 更新的中位数与 P95。它不代表整帧耗时或固定密度下的扩展性。

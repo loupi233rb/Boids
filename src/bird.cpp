@@ -1,9 +1,15 @@
 #include "bird.h"
-#include "info.h"
+#include "simulation.h"
 #include <cmath>
 #include <random>
 
 
+
+EnvSetting eset;
+BirdSetting bset;
+std::vector<bird*> birds;
+FlockStateBuffer flockStateBuffer;
+CellGrid cellgrid;
 
 bird::bird(float s, vector2 initV, vector2 initP){
     scale = s;

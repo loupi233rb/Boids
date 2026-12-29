@@ -15,6 +15,7 @@ jobs:
         run: |
           cmake --preset windows
           cmake --build --preset windows
+          ctest --test-dir build/release --output-on-failure
           cmake --install build/release --prefix build/Boids-Windows-x64
       - uses: actions/upload-artifact@v4
         with:
@@ -29,6 +30,7 @@ jobs:
           sudo apt-get install -y xorg-dev libgl-dev xvfb xauth libgl1-mesa-dri
           cmake --preset linux
           cmake --build --preset linux
+          ctest --test-dir build/linux --output-on-failure
           xvfb-run -a build/linux/BoidMotion --quick
           cmake --install build/linux --prefix build/Boids-Linux-x64
           tar -C build -czf Boids-Linux-x64.tar.gz Boids-Linux-x64

@@ -23,7 +23,7 @@
     }
   ],
   "buildPresets": [
-    { "name": "windows", "configurePreset": "windows", "targets": ["Boid", "BoidMotion"], "jobs": 4 },
-    { "name": "linux", "configurePreset": "linux", "targets": ["Boid", "BoidMotion"], "jobs": 4 }
+    { "name": "windows", "configurePreset": "windows", "targets": ["Boid", "BoidMotion", "BoidSimulation"], "jobs": 4 },
+    { "name": "linux", "configurePreset": "linux", "targets": ["Boid", "BoidMotion", "BoidSimulation"], "jobs": 4 }
   ]
 }
