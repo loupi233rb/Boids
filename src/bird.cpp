@@ -32,13 +32,9 @@ vector2 bird::getV() const {return velocity;}
 
 void bird::update(CellGrid &cellgrid, const std::optional<vector2>& target){
 
-    std::vector<bird*> sep_bird = cellgrid.getNeibors(this, "separation");
-    std::vector<bird*> ali_bird = cellgrid.getNeibors(this, "alignment");
-    std::vector<bird*> coh_bird = cellgrid.getNeibors(this, "cohesion");
-
-    vector2 s = Rule::Separation(this, sep_bird) * bset.s_w;
-    vector2 a = Rule::Alignment(this, ali_bird) * bset.a_w;
-    vector2 c = Rule::Cohesion(this, coh_bird) * bset.c_w;
+    vector2 s = Rule::Separation(this, cellgrid.neighbors(this, Interaction::Separation)) * bset.s_w;
+    vector2 a = Rule::Alignment(this, cellgrid.neighbors(this, Interaction::Alignment)) * bset.a_w;
+    vector2 c = Rule::Cohesion(this, cellgrid.neighbors(this, Interaction::Cohesion)) * bset.c_w;
     vector2 chase = Rule::ChaseMouse(this, target);
     vector2 avoidance = Rule::AvoidBoundary(this);
 
@@ -118,9 +114,9 @@ namespace Birdmath
 
 namespace Rule
 {
-    vector2 Separation(bird* self, const std::vector<bird*> &boids){
+    vector2 Separation(bird* self, const Neighborhood& batches){
         vector2 sep_force(0,0);
-        for(auto *i: boids){
+        for (const auto& batch : batches) for (auto* i : batch) {
             if(i == self) continue;
             double distanceSq = self->getPos().distanceToSq(i->getPos());
             if(distanceSq < bset.s_r_sq && distanceSq > 1e-6f){
@@ -130,10 +126,10 @@ namespace Rule
         return sep_force;
     }
 
-    vector2 Cohesion(bird* self, const std::vector<bird*> &boids){
+    vector2 Cohesion(bird* self, const Neighborhood& batches){
         vector2 coh_vector(0, 0);
         int coh_count = 0;
-        for(auto *i: boids){
+        for (const auto& batch : batches) for (auto* i : batch) {
             if(i == self) continue;
             double distanceSq = self->getPos().distanceToSq(i->getPos());
             if(distanceSq < bset.c_r_sq && distanceSq > 1e-6f){
@@ -145,10 +141,10 @@ namespace Rule
         return coh_vector - self->getPos();
     };
 
-    vector2 Alignment(bird* self, const std::vector<bird*> &boids){
+    vector2 Alignment(bird* self, const Neighborhood& batches){
         vector2 ali_vector(0,0);
         int ali_count = 0;
-        for(auto *i: boids){
+        for (const auto& batch : batches) for (auto* i : batch) {
             if(i == self) continue;
             double distanceSq = self->getPos().distanceToSq(i->getPos());
             if(distanceSq < bset.a_r_sq){
@@ -215,22 +211,22 @@ void CellGrid::refresh(){
     cohnet.rebuild(birds);
 }
 
-std::vector<bird*> CellGrid::getNeibors(bird* self, const std::string &type){
-    const cellnet* grid = nullptr;
-    if (type == "separation") grid = &sepnet;
-    else if (type == "alignment") grid = &alinet;
-    else if (type == "cohesion") grid = &cohnet;
-    else return {};
+Neighborhood CellGrid::neighbors(const bird* self, Interaction type) const {
+    const auto* grid = type == Interaction::Separation ? &sepnet :
+                       type == Interaction::Alignment ? &alinet : &cohnet;
     const auto p = self->getPos();
     const int row = int(p.x / grid->radius), col = int(p.y / grid->radius);
-    std::vector<bird*> neighbors;
+    const auto first = grid->entries.cbegin();
+    Neighborhood batches;
+    batches.fill({first, first});
+    int count = 0;
     for (int r=std::max(0,row-1); r<=std::min(grid->rows-1,row+1); ++r) {
         const size_t base = size_t(r) * grid->cols;
         const auto begin = grid->offsets[base + std::max(0, col-1)];
         const auto end = grid->offsets[base + std::min(grid->cols, col+2)];
-        neighbors.insert(neighbors.end(), grid->entries.begin()+begin, grid->entries.begin()+end);
+        batches[count++] = {first+begin, first+end};
     }
-    return neighbors;
+    return batches;
 }
 
 void FlockStateBuffer::init(int size)

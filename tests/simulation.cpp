@@ -33,9 +33,9 @@ void run(int count, bool benchmark) {
     grid.refresh();
     // Independent reference in cell order, preserving insertion order inside a cell.
     if (!benchmark) {
-        for (auto [name, radius] : {std::pair{"separation", bset.s_r},
-                                    std::pair{"alignment", bset.a_r},
-                                    std::pair{"cohesion", bset.c_r}}) {
+        for (auto [name, radius] : {std::pair{Interaction::Separation, bset.s_r},
+                                    std::pair{Interaction::Alignment, bset.a_r},
+                                    std::pair{Interaction::Cohesion, bset.c_r}}) {
             for (auto* self : birds) {
                 std::vector<bird*> expected;
                 const auto p = self->getPos();
@@ -46,7 +46,10 @@ void run(int count, bool benchmark) {
                             if (int(q.x/radius)==x && int(q.y/radius)==y)
                                 expected.push_back(candidate);
                         }
-                check(expected == grid.getNeibors(self, name));
+                std::vector<bird*> actual;
+                for (const auto& batch : grid.neighbors(self, name))
+                    actual.insert(actual.end(), batch.begin(), batch.end());
+                check(expected == actual);
             }
         }
         for (auto* b : birds) b->tick_v2_0();

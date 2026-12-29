@@ -6,6 +6,7 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtx/norm.hpp>
 #include <vector>
+#include <array>
 #include <cmath>
 #include <random>
 #include <chrono>
@@ -118,11 +119,22 @@ struct birdInstance{
     glm::mat4 model;
 };
 
+struct NeighborBatch {
+    using Iterator = std::vector<bird*>::const_iterator;
+    Iterator first, last;
+    Iterator begin() const { return first; }
+    Iterator end() const { return last; }
+};
+
+// One contiguous stretch per neighboring row, valid until the next grid refresh.
+using Neighborhood = std::array<NeighborBatch, 3>;
+enum class Interaction { Separation, Alignment, Cohesion };
+
 namespace Rule
 {
-    vector2 Separation(bird* self, const std::vector<bird*> &boids);
-    vector2 Cohesion(bird* self, const std::vector<bird*> &boids);
-    vector2 Alignment(bird* self, const std::vector<bird*> &boids);
+    vector2 Separation(bird* self, const Neighborhood& batches);
+    vector2 Cohesion(bird* self, const Neighborhood& batches);
+    vector2 Alignment(bird* self, const Neighborhood& batches);
     vector2 ChaseMouse(bird* self, const std::optional<vector2>& target);
     vector2 AvoidBoundary(bird* self);
 }
@@ -146,7 +158,7 @@ private:
 public:
     void Initialize();
     void refresh();
-    std::vector<bird*> getNeibors(bird* self, const std::string &type);
+    Neighborhood neighbors(const bird* self, Interaction type) const;
 };
 
 struct birdState{
