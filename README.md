@@ -4,23 +4,35 @@
 
 ## 在 Windows 上运行
 
-需要 CMake、Ninja、MSYS2 UCRT64 的 GCC 和支持 OpenGL 3.3 Core 的显卡驱动。CMake 优先查找已安装的 GLFW 3.4。缺失时，会从官方仓库下载 3.4 源码，验证 SHA-256 后编译。离线时可在配置命令中追加 `-DFETCHCONTENT_SOURCE_DIR_GLFW=D:/deps/glfw-3.4`，指向已解压的 GLFW 源码根目录。旧的本地 `test/CMakeLists.txt` 仅在关闭 `BUILD_TESTING` 时加载。
+需要 CMake 3.21+、Ninja、MSYS2 UCRT64 的 GCC 和支持 OpenGL 3.3 Core 的显卡驱动。CMake 优先查找已安装的 GLFW 3.4。缺失时，会从官方仓库下载 3.4 源码，验证 SHA-256 后编译。离线时可在配置命令中追加 `-DFETCHCONTENT_SOURCE_DIR_GLFW=D:/deps/glfw-3.4`，指向已解压的 GLFW 源码根目录。旧的本地 `test/CMakeLists.txt` 仅在关闭 `BUILD_TESTING` 时加载。
 
 在仓库根目录打开 PowerShell。把第一行改为本机含有 `gcc.exe` 和 `g++.exe` 的 UCRT64 目录。若 Scoop 更新后 `current` 中没有编译器，可改用仍装有 GCC 的版本目录。更换编译器时请换一个构建目录，避免复用旧的 CMake 缓存。
 
 ```powershell
 $ucrt = "F:\Scoop\apps\msys2\2026-11-20\ucrt64\bin"
 $env:Path = "$ucrt;$env:Path"
-cmake -S . -B build/review -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ -DCMAKE_CXX_STANDARD=17
-if ($LASTEXITCODE -eq 0) { cmake --build build/review --target Boid --parallel 4 }
+cmake --preset windows
+if ($LASTEXITCODE -eq 0) { cmake --build --preset windows }
 ```
 
-构建时会自动复制 `config.json` 和 `shader/` 到构建目录。程序从可执行文件所在目录加载它们，可从任意工作目录启动。用 `cmake --install build/review --prefix build/Boids-Windows-x64` 打包，Linux 相应替换为 `build/linux` 和 `build/Boids-Linux-x64`。修改仓库中的配置或着色器后重新构建即可。
+构建时会自动复制 `config.json` 和 `shader/` 到构建目录。程序从可执行文件所在目录加载它们，可从任意工作目录启动。用 `cmake --install build/release --prefix build/Boids-Windows-x64` 打包，Linux 相应替换为 `build/linux` 和 `build/Boids-Linux-x64`。修改仓库中的配置或着色器后重新构建即可。
 
 ```powershell
-Push-Location build/review
+Push-Location build/release
 try { ./Boid.exe } finally { Pop-Location }
 ```
+
+## VS Code 与 CMake Tools
+
+用 VS Code 打开仓库根目录，安装 Microsoft CMake Tools。按 `Ctrl+Shift+P` 执行以下命令。
+
+1. 用 `CMake: Select Configure Preset` 选择 `windows` 或 `linux`。本机有自定义预设时，选择对应的本地预设。用 `CMake: Configure` 生成构建目录。
+2. 用 `CMake: Select Build Preset` 选同名预设，按 `F7` 构建。启动目标选 `Boid`，用 `CMake: Run Without Debugging` 运行。
+3. 用 `CMake: Select Test Preset` 选同名预设，在测试面板运行 `simulation`，也可执行 `ctest --preset windows` 或 `ctest --preset linux`。
+
+Windows 预设使用 Ninja。请把本机工具路径放在已忽略的 `CMakeUserPresets.json`，继承 `windows` 并在 `environment.PATH` 中把 UCRT64 和 Ninja 目录放在 `$penv{PATH}` 前面。不要用插件生成的 Kit 覆盖共享预设。更换工具链后执行 `CMake: Delete Cache and Reconfigure`。
+
+配置成功后，插件会把当前的 `compile_commands.json` 复制到仓库根目录。若 clangd 找不到 GCC 系统头文件，完全退出 VS Code，在上面设置好 UCRT64 路径的 PowerShell 中执行 `code .`，让 clangd 也继承该环境。
 
 ## 在 Linux 上运行
 
@@ -59,8 +71,8 @@ AI 和逻辑线程互斥访问实时鸟群。渲染线程复制快照后释放�
 用默认配置从仓库根目录执行以下命令。测试复用应用的快照、插值和绘制代码，以固定 20 Hz 序列替代随机鸟群。上方蓝鸟沿直线往返，下方橙鸟连续转向。
 
 ```powershell
-cmake --build build/review --target BoidMotion --parallel 4
-Push-Location build/review
+cmake --build build/release --target BoidMotion --parallel 4
+Push-Location build/release
 try { ./BoidMotion.exe } finally { Pop-Location }
 ```
 

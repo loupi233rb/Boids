@@ -4,7 +4,7 @@
     {
       "name": "release",
       "hidden": true,
-      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release", "CMAKE_EXPORT_COMPILE_COMMANDS": "ON" }
     },
     {
       "name": "windows",
@@ -25,5 +25,9 @@
   "buildPresets": [
     { "name": "windows", "configurePreset": "windows", "targets": ["Boid", "BoidMotion", "BoidSimulation"], "jobs": 4 },
     { "name": "linux", "configurePreset": "linux", "targets": ["Boid", "BoidMotion", "BoidSimulation"], "jobs": 4 }
+  ],
+  "testPresets": [
+    { "name": "windows", "configurePreset": "windows", "output": { "outputOnFailure": true } },
+    { "name": "linux", "configurePreset": "linux", "output": { "outputOnFailure": true } }
   ]
 }

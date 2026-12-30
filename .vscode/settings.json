@@ -70,7 +70,7 @@
     "C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools",
     "C_Cpp.intelliSenseEngine": "disabled",
     "clangd.onConfigChanged": "restart",
-  "clangd.arguments": [
+    "clangd.arguments": [
         "--background-index",
         "--background-index-priority=low",
         "--completion-style=detailed",
@@ -84,8 +84,10 @@
         "-j=24",
         "--pch-storage=memory",
         "--pretty",
-        "--compile-commands-dir=${workspaceFolder}/build",
-        "--query-driver=C:/msys64/mingw64/bin/g++.exe"
+        "--query-driver=*:\\Scoop\\apps\\msys2\\*\\ucrt64\\bin\\g++.exe,*:\\msys64\\ucrt64\\bin\\g++.exe,/usr/bin/g++,/usr/bin/c++"
     ],
-  "cmake.exportCompileCommandsFile": true,
+    "cmake.useCMakePresets": "always",
+    "cmake.configureOnOpen": true,
+    "cmake.exportCompileCommandsFile": true,
+    "cmake.copyCompileCommands": "${workspaceFolder}/compile_commands.json"
 }
